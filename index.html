@@ -291,7 +291,7 @@ header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
 .tool{font:600 calc(var(--ui)*.8) Jost,system-ui,sans-serif;min-height:64px}.tool .ti{font-size:24px}
 @media(max-width:420px){.tool{font-size:calc(var(--ui)*.7);min-height:60px}.tool .ti{font-size:22px}}
 .card2,.card2 .btn,.card2 input,.who button{font-family:Jost,system-ui,sans-serif}.card2 .btn{font-size:19px;min-height:54px}.who button{font-size:19px;font-weight:600}.card2 label{font-size:17px}
-.worldnote{font-size:16px}
+.worldnote{font-size:16px}.worldnote input{width:100%;margin-top:8px;font:17px Jost,system-ui,sans-serif;padding:12px;border-radius:12px;border:2px solid #d8ccb7;background:#fff;color:#22213a}.linkbtn{background:none;border:0;color:#2C4596;text-decoration:underline;font:15px Jost,sans-serif;margin-top:10px;min-height:44px}
 .ytbar{font:500 15px Jost,system-ui,sans-serif}
 .basketbar{flex-wrap:nowrap}
 /* ===== phone: the game fills the screen, menu buttons sit at the bottom ===== */
@@ -351,8 +351,12 @@ body.riso.phone .status span#status{background:#FBF7EC;color:#231F1C;border:1.5p
 (function () {
   try { const ts = localStorage.getItem('bashke_ts'); if (ts && ts !== 'm') document.body.classList.add('ts-' + ts); } catch (e) {}
   const el = document.getElementById('worldNote');
-  if (NET.ok) el.innerHTML = 'You are in your shared world. Send the same link to the other one (Me → Copy our private link).';
-  else if (NET.reason === 'nokey') { el.innerHTML = 'To play together, make your own private world, then send its link to the other one.<button class="btn" id="newWorld">Make our world</button>'; document.getElementById('newWorld').onclick = () => NET.newRoom(); }
+  if (NET.ok) el.innerHTML = 'You are in your private world.';
+  else if (NET.reason === 'nokey') {
+    el.innerHTML = '<b>Open your world:</b> paste your private link here (only needed once).<input id="joinIn" type="text" inputmode="url" autocomplete="off" placeholder="Paste your link" aria-label="Your private link"><button class="btn" id="joinBtn">Open our world</button><button class="linkbtn" id="newWorld">or start a brand-new world</button>';
+    document.getElementById('joinBtn').onclick = () => { if (!NET.join(document.getElementById('joinIn').value)) document.getElementById('joinIn').placeholder = 'That doesn\u2019t look like your link'; };
+    document.getElementById('newWorld').onclick = () => { if (confirm('Start a new, empty world? Your current one stays where it is, but you would need its link to go back.')) NET.newRoom(); };
+  }
   else el.innerHTML = NET.reason === 'config' ? 'Playing on this device only. To be together live, add your Firebase settings to config.js (see the README).' : 'You seem to be offline, so you are playing on this device only.';
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     const had = !!navigator.serviceWorker.controller; let reloaded = false;

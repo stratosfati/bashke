@@ -14,6 +14,12 @@ const NET = { ok: false, key: null, reason: '' };
   if (!NET.key) { NET.reason = 'nokey'; return; }
   try { firebase.initializeApp(FIREBASE_CONFIG); NET.rt = firebase.database(); NET.ok = true; } catch (e) { NET.reason = 'init'; console.error(e); }
 })();
+/* join a world from a pasted link or code (e.g. when a home-screen app opened without it) */
+NET.join = function (text) {
+  const m = String(text || '').match(/(?:#k=)?([A-Za-z0-9_-]{20,64})\s*$/); if (!m) return false;
+  try { localStorage.setItem('bashke_room', m[1]); } catch (e) {}
+  location.hash = 'k=' + m[1]; location.reload(); return true;
+};
 NET.newRoom = function () {
   const a = new Uint8Array(24); crypto.getRandomValues(a);
   const k = Array.from(a, b => 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_'[b % 64]).join('');
