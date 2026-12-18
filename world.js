@@ -12,7 +12,7 @@ SC.home_living = { name: 'Living room', city: 'home', kind: 'room', w: 8, h: 7, 
   acts: [['movie', 'Movie night'], ['read', 'Read together'], ['music', 'Put on a record'], ['games', 'Play a game'], ['build', 'Rearrange the room']] };
 SC.home_kitchen = { name: 'Kitchen', city: 'home', kind: 'room', w: 7, h: 6, floor: 'tiles', wallc: 'sage', editable: true, spawn: [2, 4],
   deco: [{ kind: 'window', wall: 'R', at: 3, span: 2, view: 'garden' }, { kind: 'door', wall: 'L', at: 3, to: 'home_living', label: 'Living room' }],
-  props: [P('fridge', 0, 0), P('counter', 1, 0), P('stove', 2, 0), P('sink', 3, 0), P('counter', 4, 0), P('coffeemaker', 5, 0), P('cupboard', 6, 0), P('table', 3, 3), P('chair', 2, 3, { r: 1 }), P('chair', 5, 3, { r: 1 }), P('plant', 6, 5), P('kilim', 2, 2, { c: '#C51F2F' })],
+  props: [P('fridge', 0, 0), P('counter', 1, 0), P('stove', 2, 0), P('sink', 3, 0), P('counter', 4, 0), P('coffeemaker', 5, 0), P('cupboard', 6, 0), P('table', 3, 3), P('chair', 2, 3, { r: 1 }), P('chair', 3, 2), P('plant', 6, 5), P('kilim', 2, 2, { c: '#C51F2F' })],
   acts: [['coffee', 'Make coffee or tea'], ['cook', 'Cook together'], ['fridge', 'What we have at home'], ['table', 'Choose cups and plates'], ['eat', 'Sit down and eat'], ['build', 'Rearrange the room']] };
 SC.home_bed = { name: 'Bedroom', city: 'home', kind: 'room', w: 7, h: 6, floor: 'herring', wallc: 'blush', editable: true, spawn: [2, 4],
   deco: [{ kind: 'window', wall: 'R', at: 1, span: 2, view: 'garden' }, { kind: 'door', wall: 'L', at: 1, to: 'home_living', label: 'Living room' }, { kind: 'door', wall: 'L', at: 4, to: 'home_bath', label: 'Bathroom' }, { kind: 'lights', wall: 'R' }],
@@ -48,7 +48,7 @@ SC.greenhouse = { name: 'The glasshouse', city: 'paris', kind: 'room', w: 9, h: 
   props: [P('lilypads', 2, 1), P('monstera', 0, 0), P('monstera', 7, 0), P('plant', 8, 2), P('bush', 0, 3), P('bush', 8, 5), P('tree', 0, 6), P('bench', 3, 4), P('flowers', 6, 1), P('flowers', 7, 3)],
   npcs: ['aiko'], acts: [['dance', 'Dance'], ['fish', 'Watch the fish'], ['bench', 'Sit by the pond']] };
 SC.paris_cafe = { name: 'Corner café', city: 'paris', kind: 'out', w: 9, h: 7, floor: 'cobble', spawn: [4, 6],
-  props: [P('cafeb', 0, 0, { c: '#2F5E46' }), P('cafeb', 2, 0, { c: '#7E1A27' }), P('cafeb', 4, 0, { c: '#C99A2E' }), P('parasol', 2, 3, { c: '#C51F2F' }), P('cafetable', 2, 3), P('chair', 1, 3, { r: 1 }), P('chair', 3, 3, { r: 1 }), P('parasol', 5, 3, { c: '#2C4596' }), P('cafetable', 5, 3), P('chair', 4, 3, { r: 1 }), P('chair', 6, 3, { r: 1 }), P('lamppost', 8, 2), P('tree', 8, 6), P('bikes', 6, 0)],
+  props: [P('cafeb', 0, 0, { c: '#2F5E46' }), P('cafeb', 2, 0, { c: '#7E1A27' }), P('cafeb', 4, 0, { c: '#C99A2E' }), P('parasol', 2, 3, { c: '#C51F2F' }), P('cafetable', 2, 3), P('chair', 1, 3, { r: 1 }), P('chair', 2, 2), P('parasol', 5, 3, { c: '#2C4596' }), P('cafetable', 5, 3), P('chair', 4, 3, { r: 1 }), P('chair', 5, 2), P('lamppost', 8, 2), P('tree', 8, 6), P('bikes', 6, 0)],
   npcs: ['ines'], acts: [['cafe', 'Sit down for a coffee'], ['order', 'Order something']] };
 
 /* ----- MÜNSTER ----- */
@@ -64,7 +64,7 @@ SC.prinzipal = { name: 'Prinzipalmarkt', city: 'munster', kind: 'out', w: 10, h:
   acts: [['stroll', 'Walk under the arcades'], ['market', 'Farmers market finds']] };
 SC.ulb = { name: 'Jeta\u2019s PhD corner', city: 'munster', kind: 'room', w: 7, h: 6, floor: 'carpet', wallc: 'white', spawn: [3, 4],
   deco: [{ kind: 'window', wall: 'R', at: 1, span: 2, view: 'garden' }, { kind: 'shelves', wall: 'L', at: 1, span: 5, room: 1 }, { kind: 'board', wall: 'R', at: 4.2 }],
-  props: [P('desk', 2, 1), P('desk', 4, 1), P('chair', 2, 2), P('chair', 4, 2), P('lamp', 6, 0), P('plant', 6, 5), P('bookshelf', 6, 2)],
+  props: [P('desk', 2, 2), P('desk', 4, 2), P('chair', 3, 1), P('chair', 4, 1), P('lamp', 6, 0), P('plant', 6, 5), P('bookshelf', 6, 2)],
   acts: [['study', 'Study side by side'], ['notes', 'Write in the notebook']] };
 
 /* ----- PRISHTINA ----- */
@@ -72,7 +72,7 @@ SC.prlib = { name: 'National Library', city: 'prishtina', kind: 'out', w: 10, h:
   props: [P('library', 3, 0), P('tree', 0, 1), P('tree', 9, 2), P('bench', 1, 5), P('bench', 7, 5), P('lamppost', 2, 3), P('lamppost', 7, 3), P('flowers', 0, 4)],
   npcs: ['arta'], acts: [['steps', 'Sit outside and read'], ['selfie', 'Take a photo']] };
 SC.boulevard = { name: 'Mother Teresa Boulevard', city: 'prishtina', kind: 'out', w: 10, h: 7, floor: 'stone', spawn: [5, 5],
-  props: [P('building', 0, 0, { c: '#D9CDB8', h: 60 }), P('cafeb', 2, 0, { c: '#2C4596' }), P('building', 4, 0, { c: '#E3D9C8', h: 46 }), P('cafeb', 6, 0, { c: '#C51F2F' }), P('building', 8, 0, { c: '#BFB7AA', h: 54 }), P('tree', 0, 4), P('tree', 9, 4), P('cafetable', 3, 3), P('chair', 2, 3, { r: 1 }), P('chair', 4, 3, { r: 1 }), P('cafetable', 6, 3), P('chair', 5, 3, { r: 1 }), P('chair', 7, 3, { r: 1 }), P('bench', 4, 6), P('newborn', 7, 6)],
+  props: [P('building', 0, 0, { c: '#D9CDB8', h: 60 }), P('cafeb', 2, 0, { c: '#2C4596' }), P('building', 4, 0, { c: '#E3D9C8', h: 46 }), P('cafeb', 6, 0, { c: '#C51F2F' }), P('building', 8, 0, { c: '#BFB7AA', h: 54 }), P('tree', 0, 4), P('tree', 9, 4), P('cafetable', 3, 3), P('chair', 2, 3, { r: 1 }), P('chair', 3, 2), P('cafetable', 6, 3), P('chair', 5, 3, { r: 1 }), P('chair', 6, 2), P('bench', 4, 6), P('newborn', 7, 6)],
   npcs: ['driton'], acts: [['cafe', 'Sit for a macchiato'], ['order', 'Order two macchiatos'], ['stroll', 'Walk the boulevard']] };
 SC.germia = { name: 'Germia Park', city: 'prishtina', kind: 'out', w: 10, h: 8, floor: 'grass', spawn: [5, 6],
   props: [P('tree', 0, 0), P('tree', 2, 0), P('tree', 4, 0, { c: '#2F6B3C' }), P('tree', 7, 0), P('tree', 9, 1), P('tree', 0, 3), P('tree', 9, 4), P('tree', 1, 7, { c: '#2F6B3C' }), P('bench', 4, 3), P('flowers', 6, 4), P('bush', 8, 6), P('kilim', 3, 5, { c: '#B7171F' })],

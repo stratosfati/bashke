@@ -33,4 +33,20 @@ function stylize() {
 }
 
 let RS = 1;
-function applyLook() { RS = look === 'riso' ? 2 : 1; if (cv.width !== LW * RS) { cv.width = LW * RS; cv.height = LH * RS; cx.imageSmoothingEnabled = false; } document.body.classList.toggle('riso', look === 'riso'); }
+function applyLook() { RS = look === 'riso' ? 2 : 1; if (cv.width !== LW * RS || cv.height !== LH * RS) { cv.width = LW * RS; cv.height = LH * RS; cx.imageSmoothingEnabled = false; } document.body.classList.toggle('riso', look === 'riso'); }
+
+/* fit the game to the screen: on phones it fills everything between the top line and the menu buttons */
+const phoneUI = matchMedia('(max-width: 979px)');
+function fitScreen() {
+  const scr = document.querySelector('.screen');
+  if (phoneUI.matches && scr) {
+    const w = scr.clientWidth || 360, h = scr.clientHeight || 480;
+    LW = w > 620 ? 420 : 320; LH = Math.round(Math.min(Math.max(LW * h / w, 200), 900));
+  } else { LW = 320; LH = 240; }
+  document.body.classList.toggle('phone', phoneUI.matches);
+  const tools = document.querySelector('.tools'); if (tools) document.documentElement.style.setProperty('--toolsH', tools.offsetHeight + 'px');
+  applyLook(); if (typeof uiDirty !== 'undefined') uiDirty = true;
+}
+addEventListener('resize', () => requestAnimationFrame(fitScreen));
+phoneUI.addEventListener && phoneUI.addEventListener('change', fitScreen);
+addEventListener('load', fitScreen); setTimeout(fitScreen, 50);

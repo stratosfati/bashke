@@ -48,6 +48,8 @@ function findPath(fx, fy, tx, ty) {
   while (c) { out.unshift([c[0] + .5, c[1] + .5]); c = prev[key(c[0], c[1])]; }
   return out;
 }
+/* the free floor tile next to a seat, preferring the side people sit facing */
+function seatApproach(s) { const i = Math.floor(s.x), j = Math.floor(s.y); for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [1, 1], [-1, 1], [0, -1], [1, -1], [-1, -1]]) if (walkable(i + dx, j + dy)) return [i + dx + .5, j + dy + .5]; return [s.x, s.y + 1]; }
 function walkTo(c, gx, gy) { c.path = findPath(Math.floor(c.x), Math.floor(c.y), Math.floor(gx), Math.floor(gy)); }
 
 /* ---------- seats ---------- */
@@ -58,10 +60,10 @@ function seatsOf(types) {
   return out;
 }
 function takeSeat(c, types, idx) {
-  const seats = seatsOf(types); let s;
+  let seats = seatsOf(types); if (!seats.length && types) seats = seatsOf(null); let s;
   if (seats.length) { s = seats[Math.min(idx, seats.length - 1)]; if (seats.length > 1 && idx >= seats.length) s = seats[idx % seats.length]; }
   if (!s) { c.pose = 'sit'; c.sz = 0; c.path = []; return; }
-  c.pendingSeat = s; walkTo(c, s.x, s.y + 1);
+  c.pendingSeat = s; walkTo(c, ...seatApproach(s));
 }
 function standUp(c = me) { if (c.pose === 'sit') { c.pose = 'stand'; c.sz = 0; const [i, j] = nearestFree(Math.floor(c.x), Math.floor(c.y) + 1); c.x = i + .5; c.y = j + .5; } c.pendingSeat = null; }
 
@@ -247,7 +249,7 @@ function setFx(k) {
 }
 function sitDown() {
   const seats = seatsOf(null);
-  if (seats.length) { seats.sort((a, b) => gdist(a, me) - gdist(b, me)); const free = seats.find(s => !(partner() && partner().pose === 'sit' && gdist(s, partner()) < .3)) || seats[0]; me.pendingSeat = free; walkTo(me, free.x, free.y + 1); }
+  if (seats.length) { seats.sort((a, b) => gdist(a, me) - gdist(b, me)); const free = seats.find(s => !(partner() && partner().pose === 'sit' && gdist(s, partner()) < .3)) || seats[0]; me.pendingSeat = free; walkTo(me, ...seatApproach(free)); }
   else { me.pose = 'sit'; me.sz = 0; me.path = []; }
   if (qIndex < 0) qIndex = Math.floor(Math.random() * QUESTIONS.length);
   openDrawer('lists'); pres(); uiDirty = true;
@@ -265,6 +267,7 @@ function goScene(id, fromMap) {
   if (cityOf(id) !== oldCity) { travelMsg = TRAVEL[cityOf(id)] || ''; travelT = travelMsg ? 1.3 : 0; }
   lastEvent = ''; save(); pres(); uiDirty = true; updStatus();
   if (drawer && !['lists', 'mail', 'notes', 'me', 'together', 'do'].includes(drawer)) closeDrawer();
+  else if (drawer === 'do' && RENDER.do) RENDER.do();
 }
 const cooking = () => !!(home.cook && home.cook.on);
 const unreadMail = () => me.who && mail.some(m => m.to === me.who && !m.read);

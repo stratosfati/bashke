@@ -1,5 +1,5 @@
 /* ============ isometric engine ============ */
-const LW = 320, LH = 240, TW = 32, TH = 16;
+let LW = 320, LH = 240; const TW = 32, TH = 16;
 const cv = document.getElementById('cv'), cx = cv.getContext('2d');
 cx.imageSmoothingEnabled = false;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -16,12 +16,25 @@ const glow = (x, y, r, rgba) => { const g = cx.createRadialGradient(x, y, 1, x, 
 
 /* camera for the current scene */
 const cam = { ox: 160, oy: 60, z: 1, VW: LW, VH: LH };
-function setCam(sc) {
+/* camera: on a tall phone screen it comes closer and follows you; on wide screens it shows the whole place */
+const camF = { x: 0, y: 0, id: '' };
+function setCam(sc, focus) {
   const dh = (sc.w + sc.h) * TH / 2, dw = (sc.w + sc.h) * TW / 2, top = sc.kind === 'room' ? 84 : sc.kind === 'map' ? 64 : 58, bottom = 14;
-  cam.z = Math.min(LW * .97 / dw, LH * .97 / (dh + top + bottom), 2.4);
+  const fit = Math.min(LW * .97 / dw, LH * .97 / (dh + top + bottom), 2.4);
+  const tall = LH > LW * 1.05, follow = tall && sc.kind !== 'map' && focus;
+  cam.z = follow ? Math.min(Math.max(fit * 1.8, fit), 3.2) : tall && sc.kind === 'map' ? Math.min(fit * 1.25, LH * .97 / (dh + top + bottom)) : fit;
   cam.VW = LW / cam.z; cam.VH = LH / cam.z;
-  cam.ox = Math.round(cam.VW / 2 - (sc.w - sc.h) * TW / 4);
-  cam.oy = Math.round((cam.VH - (dh + top + bottom)) / 2 + top);
+  const fitOx = cam.VW / 2 - (sc.w - sc.h) * TW / 4, fitOy = (cam.VH - (dh + top + bottom)) / 2 + top;
+  if (!follow && !(tall && sc.kind === 'map')) { cam.ox = Math.round(fitOx); cam.oy = Math.round(fitOy); camF.id = ''; return; }
+  // where to look (in world pixels, before the offset)
+  const fx = focus ? (focus[0] - focus[1]) * TW / 2 : (sc.w - sc.h) * TW / 4, fy = focus ? (focus[0] + focus[1]) * TH / 2 - 22 : dh / 2;
+  const key = sc.name + '|' + LW + 'x' + LH;
+  if (camF.id !== key) { camF.x = fx; camF.y = fy; camF.id = key; } else { camF.x += (fx - camF.x) * .12; camF.y += (fy - camF.y) * .12; }
+  const minX = -sc.h * TW / 2 - 6, maxX = sc.w * TW / 2 + 6, minY = -top, maxY = dh + bottom;
+  let ox = cam.VW / 2 - camF.x, oy = cam.VH / 2 - camF.y;
+  if (maxX - minX <= cam.VW) ox = fitOx; else ox = Math.min(-minX, Math.max(cam.VW - maxX, ox));
+  if (maxY - minY <= cam.VH) oy = fitOy; else oy = Math.min(-minY, Math.max(cam.VH - maxY, oy));
+  cam.ox = Math.round(ox); cam.oy = Math.round(oy);
 }
 const iso = (gx, gy, z = 0) => [cam.ox + (gx - gy) * TW / 2, cam.oy + (gx + gy) * TH / 2 - z];
 function screenToGrid(sx, sy) { const a = (sx - cam.ox) / (TW / 2), b = (sy - cam.oy) / (TH / 2); return [(a + b) / 2, (b - a) / 2]; }

@@ -87,6 +87,16 @@ function frameOf(c, t, fx, close, holding) {
   if (close && Math.floor(t / 2.6) % 3 === 0) return 'happy';
   return 'idle';
 }
+/* someone sitting is drawn right after the seat they sit on, so the seat never covers them */
+function propKey(p) { const P = PROPS[p.t], [w, d] = dims(p); return P.flatProp ? -100 + p.x + p.y : p.x + w / 2 + p.y + d / 2 + (w + d) / 6; }
+function seatPropAt(sc, gx, gy) {
+  let best = null, bk = -1e9;
+  for (const p of sc.props) { const P = PROPS[p.t]; if (!P || !P.sit) continue; const [w, d] = dims(p); if (gx >= p.x - .05 && gx <= p.x + w + .05 && gy >= p.y - .05 && gy <= p.y + d + .05) { const k = propKey(p); if (k > bk) { bk = k; best = p; } } }
+  return best;
+}
+function seatDepth(sc, gx, gy) { const p = seatPropAt(sc, gx, gy); return p ? propKey(p) + .02 : gx + gy + .2; }
+/* draw the front of the seat again over the legs, so a sitting person looks like they sit IN the seat */
+function seatFront(sc, e, t) { const p = seatPropAt(sc, e.gx, e.gy); if (!p) return; cx.save(); cx.beginPath(); cx.rect(e.sx - 20, e.sy + 1, 40, 26); cx.clip(); try { PROPS[p.t].draw(p, t); } catch (err) {} cx.restore(); }
 function drawSprite(who, frame, sx, sy, isMe, t) {
   const img = IM[who] && IM[who][frame]; if (!img || !img.complete) return;
   const sit = frame === 'sit' || frame === 'sithappy', top = sit ? sy - 39 : sy - 47;
@@ -96,13 +106,29 @@ function drawSprite(who, frame, sx, sy, isMe, t) {
 }
 let LABELS = [];
 function nameTag(text, sx, sy, bg = 'rgba(13,18,48,.6)', fg = '#fff', screen = false) { const k = screen ? 1 : cam.z; LABELS.push({ text, x: sx * k, y: sy * k, bg, fg }); }
+/* name tags are real text on top of the game, so they stay sharp and readable at any size */
+const labelPool = [];
 function flushLabels() {
-  cx.setTransform(RS, 0, 0, RS, 0, 0); const riso = look === 'riso';
-  for (const L of LABELS) {
-    cx.font = riso ? '500 9px Jost, sans-serif' : '7px Silkscreen, monospace'; cx.textAlign = 'center';
-    const w = cx.measureText(L.text).width + 8, x = clamp(L.x, w / 2 + 2, LW - w / 2 - 2), y = L.y;
-    if (riso) { const red = L.bg.includes('197,31,47'); cx.fillStyle = red ? '#EE8F73' : L.bg === 'rgba(0,0,0,0)' ? 'rgba(0,0,0,0)' : '#FBF7EC'; cx.fillRect(Math.round(x - w / 2), Math.round(y), Math.round(w), 11); if (L.bg !== 'rgba(0,0,0,0)') { cx.strokeStyle = '#231F1C'; cx.lineWidth = .8; cx.strokeRect(Math.round(x - w / 2) + .5, Math.round(y) + .5, Math.round(w) - 1, 10); } cx.fillStyle = L.bg === 'rgba(0,0,0,0)' ? '#FBF7EC' : '#231F1C'; cx.fillText(L.text, Math.round(x), Math.round(y + 8)); }
-    else { cx.fillStyle = L.bg; cx.fillRect(Math.round(x - w / 2), Math.round(y), Math.round(w), 9); cx.fillStyle = L.fg; cx.fillText(L.text, Math.round(x), Math.round(y + 7)); }
+  const host = $('labels'); if (!host) { LABELS = []; return; }
+  const riso = look === 'riso';
+  LABELS.forEach((L, i) => {
+    let el = labelPool[i]; if (!el) { el = document.createElement('span'); el.className = 'lab'; host.append(el); labelPool[i] = el; }
+    if (el.textContent !== L.text) el.textContent = L.text;
+    const place = L.bg.includes('197,31,47') ? 'go' : L.bg === 'rgba(0,0,0,0)' ? 'clear' : L.bg.includes('90,50,20') ? 'npc' : 'tag';
+    if (el.dataset.k !== place) { el.dataset.k = place; }
+    el.hidden = false;
+  });
+  for (let i = LABELS.length; i < labelPool.length; i++) labelPool[i].hidden = true;
+  // keep labels from covering each other: nudge overlapping ones up or down
+  const W = host.clientWidth, H = host.clientHeight, placed = [], qb = $('quick'), maxY = H - (qb && qb.offsetHeight ? qb.offsetHeight + 14 : 8);
+  const order = LABELS.map((L, i) => i).sort((a, b) => LABELS[a].y - LABELS[b].y);
+  for (const i of order) {
+    const el = labelPool[i], w = el.offsetWidth, h = el.offsetHeight;
+    let x = clamp(LABELS[i].x / LW * W, w / 2 + 4, W - w / 2 - 4), y = Math.min(LABELS[i].y / LH * H - h * .3, maxY - h);
+    const hit = yy => placed.find(r => Math.abs(r.x - x) < (r.w + w) / 2 + 3 && Math.abs(r.y - yy) < (r.h + h) / 2 + 2);
+    for (let k = 1; k < 8 && hit(y); k++) { const up = y - k * (h + 3) * .5 * (k % 2 ? 1 : -1); if (!hit(up)) { y = up; break; } }
+    let guard = 0; while (hit(y) && guard++ < 6) y = y + h + 3 > maxY - h ? y - (h + 3) : y + h + 3;
+    placed.push({ x, y, w, h }); el.style.left = x + 'px'; el.style.top = y + 'px';
   }
   LABELS = [];
 }
@@ -110,7 +136,7 @@ function flushLabels() {
 function draw(t) {
   hits = [];
   const sc = viewScene === me.scene ? S : SC[viewScene];
-  setCam(sc);
+  { let f = null; if (viewScene === me.scene && me.who) { const p = partner(); f = [me.x, me.y]; if (p && sameScene(p)) { const px = p.real ? remote.dx : p.x, py = p.real ? remote.dy : p.y; if (Math.hypot(px - me.x, py - me.y) < 3.5) f = [(me.x + px) / 2, (me.y + py) / 2]; } } setCam(sc, f); }
   LABELS = [];
   cx.setTransform(RS, 0, 0, RS, 0, 0); drawBackground(sc, t);
   cx.setTransform(cam.z * RS, 0, 0, cam.z * RS, 0, 0);
@@ -168,8 +194,9 @@ function draw(t) {
     if (anim && anim.k === 'wave') { const i = anim.by === 'me' ? 0 : 1; if (ents[i] && ents[i].c.pose === 'stand') fr[i] = Math.floor((t - anim.t0) * 5) % 2 ? 'hug' : 'happy'; }
     if (fx === 'dance' && both) { const s = Math.sin(t * 2.5) * 3; ents.forEach((e, i) => { e.sx += i ? -s : s; }); }
     ents.forEach((e, i) => {
-      list.push({ key: e.gx + e.gy + (e.c.pose === 'sit' ? .2 : .05), f: () => {
+      list.push({ key: e.c.pose === 'sit' ? seatDepth(sc, e.gx, e.gy) : e.gx + e.gy + .05, f: () => {
         drawSprite(e.c.who, fr[i], e.sx, e.sy, e.isMe, t);
+        if (e.c.pose === 'sit' && (fr[i] === 'sit' || fr[i] === 'sithappy')) seatFront(sc, e, t);
         if ((fx === 'read' || fx === 'readbook' || fx === 'couch' || fx === 'study') && e.c.pose === 'sit') { R(e.sx - 5, e.sy - 10, 10, 6, '#F7F2E6'); R(e.sx - 1, e.sy - 10, 1, 6, '#C9BFA8'); R(e.sx - 6, e.sy - 5, 12, 1, e.c.who === 'une' ? '#3D58B0' : '#B7283A'); }
         if (fx === 'brush' && e.c.pose === 'stand') { R(e.sx + 2, e.sy - 32, 6, 1, '#8FA9CF'); if (Math.floor(t * 4) % 2) R(e.sx - 1, e.sy - 30, 3, 1, '#fff'); }
         if ((fx === 'cafe' || anim && anim.k === 'coffee') && e.c.pose === 'sit') { R(e.sx + 7, e.sy - 14, 5, 5, '#F7F2E6'); R(e.sx + 7, e.sy - 14, 5, 1, '#8A5A34'); }
@@ -249,7 +276,7 @@ cv.addEventListener('pointerdown', e => {
       if (h.p.t === 'stall' && me.scene === 'market') { openMarket(h.p.bakery ? 'bakery' : 'fruitveg'); return; }
       if (h.p.t === 'fridge' && me.scene === 'market') { openMarket('dairy'); return; }
       if (P.act) { propAct(P.act, h.p); return; }
-      if (P.sit) { standUp(); me.leftSeat = false; const [w, d] = dims(h.p); const spots = P.sit.map(([a, b]) => ({ x: h.p.x + (h.p.r ? b : a), y: h.p.y + (h.p.r ? a : b), z: P.seatZ })); const [gx, gy] = screenToGrid(x, y); spots.sort((a, b) => Math.hypot(a.x - gx, a.y - gy) - Math.hypot(b.x - gx, b.y - gy)); me.pendingSeat = spots[0]; walkTo(me, spots[0].x, spots[0].y + 1); return; }
+      if (P.sit) { standUp(); me.leftSeat = false; const [w, d] = dims(h.p); const spots = P.sit.map(([a, b]) => ({ x: h.p.x + (h.p.r ? b : a), y: h.p.y + (h.p.r ? a : b), z: P.seatZ })); const [gx, gy] = screenToGrid(x, y); spots.sort((a, b) => Math.hypot(a.x - gx, a.y - gy) - Math.hypot(b.x - gx, b.y - gy)); me.pendingSeat = spots[0]; walkTo(me, ...seatApproach(spots[0])); return; }
     }
   }
   const [gx, gy] = screenToGrid(x, y + 6);
@@ -284,7 +311,7 @@ function update(dt, t) {
   // practice partner
   if (!remote && botOn && me.who && viewScene === me.scene) {
     if (fx && SEATED_FX.has(fx)) { if (bot.pose !== 'sit' && !bot.pendingSeat) { const types = (SEAT_FOR[fx] || []).length ? SEAT_FOR[fx] : null; if (types) takeSeat(bot, types, me.who === 'une' ? 1 : 0); else { bot.pose = 'sit'; bot.sz = 0; } } }
-    else if (me.pose === 'sit' && !fx) { if (bot.pose !== 'sit' && !bot.pendingSeat && gdist(bot, me) < 4) { const seats = seatsOf(null).filter(s => gdist(s, me) > .3).sort((a, b) => gdist(a, me) - gdist(b, me)); if (seats[0] && gdist(seats[0], me) < 2.5) { bot.pendingSeat = seats[0]; walkTo(bot, seats[0].x, seats[0].y + 1); } } }
+    else if (me.pose === 'sit' && !fx) { if (bot.pose !== 'sit' && !bot.pendingSeat && gdist(bot, me) < 4) { const seats = seatsOf(null).filter(s => gdist(s, me) > .3).sort((a, b) => gdist(a, me) - gdist(b, me)); if (seats[0] && gdist(seats[0], me) < 2.5) { bot.pendingSeat = seats[0]; walkTo(bot, ...seatApproach(seats[0])); } } }
     else {
       if (bot.pose === 'sit') standUp(bot);
       if (bot.hold) { if (!bot.path.length && gdist(bot, me) > 1.1) walkTo(bot, me.x + 1, me.y); if (gdist(bot, me) > 4) bot.hold = me.hold = false; }
