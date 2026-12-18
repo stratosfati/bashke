@@ -208,6 +208,7 @@ function draw(t) {
   // couple extras
   if (couple === 'kiss') { const mid = (ents[0].sx + ents[1].sx) / 2, top = Math.min(ents[0].sy, ents[1].sy) - 52; heart(mid - 3, top - Math.round(((t - anim.t0) * 6) % 8)); }
   list.forEach(d => d.late && d.late());
+  if (typeof choreSigns === 'function') choreSigns();
   // name tags for the two of you
   if (ents.length) {
     const labs = ents.map((e, i) => { const sit = fr[i] === 'sit' || fr[i] === 'sithappy'; return { text: e.isMe ? (me.name || NAME[me.who]) : pName(e.c), x: e.sx, y: (sit ? e.sy - 39 : e.sy - 47 + (e.c.who === 'ajo' ? 4 : 0)) - 13 }; });
@@ -225,7 +226,7 @@ function draw(t) {
   // build mode outlines
   if (buildMode && viewScene === me.scene && S.editable) drawBuildOverlay(t);
   // particles
-  for (const q of parts) { if (q.fly) { if (q.t < 0) continue; const k = clamp(q.t / 1.1, 0, 1); heart(q.x + (q.tx - q.x) * k, q.y + (q.ty - q.y) * k - Math.sin(k * Math.PI) * 18, q.c); } else if (q.note) note(q.x, q.y, q.c); else if (q.bub) { cx.strokeStyle = `rgba(255,255,255,${q.life / 3})`; cx.beginPath(); cx.arc(q.x, q.y, q.r, 0, 7); cx.stroke(); } else heart(q.x, q.y, q.c); }
+  for (const q of parts) { if (q.fly) { if (q.t < 0) continue; const k = clamp(q.t / 1.1, 0, 1); heart(q.x + (q.tx - q.x) * k, q.y + (q.ty - q.y) * k - Math.sin(k * Math.PI) * 18, q.c); } else if (q.note) note(q.x, q.y, q.c); else if (q.bub) { cx.strokeStyle = `rgba(255,255,255,${q.life / 3})`; cx.beginPath(); cx.arc(q.x, q.y, q.r, 0, 7); cx.stroke(); } else if (q.drop) R(q.x, q.y, 1, 3, '#6FB7FF'); else if (q.dust) R(q.x, q.y, 2, 2, `rgba(220,205,180,${Math.min(1, q.life)})`); else heart(q.x, q.y, q.c); }
   // light, weather, mood (drawn over the whole screen)
   cx.setTransform(RS, 0, 0, RS, 0, 0);
   const outdoor = sc.kind === 'out';
@@ -276,6 +277,7 @@ cv.addEventListener('pointerdown', e => {
       const P = PROPS[h.p.t];
       if (h.p.t === 'stall' && me.scene === 'market') { openMarket(h.p.bakery ? 'bakery' : 'fruitveg'); return; }
       if (h.p.t === 'fridge' && me.scene === 'market') { openMarket('dairy'); return; }
+      { const ch = typeof choreForProp === 'function' && viewScene === me.scene ? choreForProp(h.p.t) : null; if (ch) { doChore(ch.id); return; } }
       if (P.act) { propAct(P.act, h.p); return; }
       if (P.sit) { standUp(); me.leftSeat = false; const [w, d] = dims(h.p); const spots = P.sit.map(([a, b]) => ({ x: h.p.x + (h.p.r ? b : a), y: h.p.y + (h.p.r ? a : b), z: P.seatZ })); const [gx, gy] = screenToGrid(x, y); spots.sort((a, b) => Math.hypot(a.x - gx, a.y - gy) - Math.hypot(b.x - gx, b.y - gy)); me.pendingSeat = spots[0]; walkTo(me, ...seatApproach(spots[0])); return; }
     }

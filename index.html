@@ -91,7 +91,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </style>
 <div class="wrap">
 <main>
-  <header><h1>Bash<span>kë</span></h1><span class="wx" id="wx"></span><span class="ver">v22</span></header>
+  <header><h1>Bash<span>kë</span></h1><span class="wx" id="wx"></span><span class="ver">v23</span></header>
   <div class="case">
     <div class="screen">
       <canvas id="cv" width="320" height="240" aria-label="Game world: tap to walk, tap people, furniture and shelves to use them"></canvas><div class="labels" id="labels" aria-hidden="true"></div>
@@ -341,6 +341,13 @@ html.phone .side .dhead{position:sticky;top:-14px;background:var(--paper);z-inde
 html.phone .basketbar{margin:16px -18px -22px}
 html.phone .quick{bottom:12px}
 html.phone .bubble{max-width:min(80%,340px)}
+.chores{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chores li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:16px;border:2px solid var(--line);background:var(--chip)}
+.chores li.isdue{border-color:#C9A24A;background:light-dark(#FFF4D9,#2b2f55)}
+.chores .ic{font-size:30px;line-height:1}.chores .cn{display:flex;flex-direction:column}.chores .cn b{font-weight:600}
+.chores small{font-size:calc(var(--fs)*.82);opacity:.8}.chores .due{color:light-dark(#9A3412,#FFC48A);font-weight:600}
+.chores .ok{font-size:22px;color:#2F5E46;padding:0 6px}.chores .btn{min-height:48px}
+.tool b{position:absolute;top:-6px;right:-4px;background:var(--red);color:#fff;border-radius:999px;font:700 13px/22px Jost,sans-serif;min-width:22px;height:22px;padding:0 6px}
 html.zoomed .wrap{height:calc(100dvh / var(--z))}
 html.zoomed .side{max-height:calc(70dvh / var(--z))}
 
@@ -356,26 +363,27 @@ body.riso.phone .status span#status{background:#FBF7EC;color:#231F1C;border:1.5p
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="config.js?v=22"></script>
-<script src="net.js?v=22"></script>
-<script src="sprites.js?v=22"></script>
-<script src="iso.js?v=22"></script>
-<script src="books.js?v=22"></script>
-<script src="food.js?v=22"></script>
-<script src="icons.js?v=22"></script>
-<script src="people.js?v=22"></script>
-<script src="talk.js?v=22"></script>
-<script src="world.js?v=22"></script>
-<script src="props.js?v=22"></script>
-<script src="app.js?v=22"></script>
-<script src="riso.js?v=22"></script>
-<script src="engine.js?v=22"></script>
-<script src="panels.js?v=22"></script>
-<script src="games.js?v=22"></script>
-<script src="talkus.js?v=22"></script>
-<script src="music.js?v=22"></script>
+<script src="config.js?v=23"></script>
+<script src="net.js?v=23"></script>
+<script src="sprites.js?v=23"></script>
+<script src="iso.js?v=23"></script>
+<script src="books.js?v=23"></script>
+<script src="food.js?v=23"></script>
+<script src="icons.js?v=23"></script>
+<script src="people.js?v=23"></script>
+<script src="talk.js?v=23"></script>
+<script src="world.js?v=23"></script>
+<script src="props.js?v=23"></script>
+<script src="app.js?v=23"></script>
+<script src="riso.js?v=23"></script>
+<script src="engine.js?v=23"></script>
+<script src="panels.js?v=23"></script>
+<script src="games.js?v=23"></script>
+<script src="talkus.js?v=23"></script>
+<script src="chores.js?v=23"></script>
+<script src="music.js?v=23"></script>
 <script>
-const BASHKE_VERSION = 22;
+const BASHKE_VERSION = 23;
 (function () {
   try { const ts = localStorage.getItem('bashke_ts'); if (ts && ts !== 'm') document.body.classList.add('ts-' + ts); } catch (e) {}
   const el = document.getElementById('worldNote');

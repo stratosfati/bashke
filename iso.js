@@ -23,7 +23,7 @@ const easeIO = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
 function setCam(sc, focus) {
   const dh = (sc.w + sc.h) * TH / 2, dw = (sc.w + sc.h) * TW / 2, top = sc.kind === 'room' ? 84 : sc.kind === 'map' ? 64 : 58, bottom = 14;
   const fit = Math.min(LW * .97 / dw, LH * .97 / (dh + top + bottom), 2.4);
-  const tall = LH > LW * 1.05, follow = tall && sc.kind !== 'map' && focus;
+  const tall = LH > LW * 1.05, follow = tall && sc.kind !== 'map' && focus && typeof camMode !== 'undefined' && camMode === 'close';
   cam.z = follow ? Math.min(Math.max(fit * 1.45, fit), 2.7) : tall && sc.kind === 'map' ? Math.min(fit * 1.25, LH * .97 / (dh + top + bottom)) : fit;
   cam.VW = LW / cam.z; cam.VH = LH / cam.z;
   const fitOx = cam.VW / 2 - (sc.w - sc.h) * TW / 4, fitOy = (cam.VH - (dh + top + bottom)) / 2 + top;

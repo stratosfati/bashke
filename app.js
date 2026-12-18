@@ -19,8 +19,9 @@ let store = {}; try { store = JSON.parse(localStorage.getItem('bashke4') || '{}'
 const me = { who: store.who || null, name: store.name || '', scene: SC[store.scene] && SC[store.scene].kind !== 'map' ? store.scene : 'home_living', x: 3.5, y: 5.5, path: [], pose: 'stand', sz: 0, hold: false, moving: false,
   act: { k: '', n: 0 }, fx: { k: '', n: 0, on: false }, heart: 0, bk: -1, show: { i: -1, n: 0 }, q: { i: -1, n: 0 }, leftSeat: false };
 let viewScene = me.scene;            // what the screen shows (can be a map while you stay at your place)
+let camMode = store.cam || 'still';
 let botOn = store.bot !== false, musicOn = false, look = store.lk || 'pixel';
-const save = () => { try { localStorage.setItem('bashke4', JSON.stringify({ who: me.who, name: me.name, scene: me.scene, bot: botOn, lk: look })); } catch (e) {} };
+const save = () => { try { localStorage.setItem('bashke4', JSON.stringify({ who: me.who, name: me.name, scene: me.scene, bot: botOn, lk: look, cam: camMode })); } catch (e) {} };
 let remote = null, dupe = false, conn = false, room = null, db = null, userCap = null, myId = null;
 const seen = { act: -1, heart: -1, fx: -1, show: -1, q: -1 };
 const bot = { x: 5.5, y: 5.5, path: [], pose: 'stand', sz: 0, moving: false, wait: 1, hold: false, bk: -1, nextBk: 25 };
@@ -161,7 +162,7 @@ async function addThing(cat, name, key, where, extra = {}) {
   if (ok) toast('On your list: ' + name);
 }
 let homeQ = Promise.resolve();
-function homeWrite(patch) { home = { ...home, ...patch }; if (db) homeQ = homeQ.then(() => db.doc('home/state').set(home)).catch(() => {}); else lsSet('b4_home', home); rerender(); }
+function homeWrite(patch) { home = { ...home, ...patch }; if (db) homeQ = homeQ.then(() => db.doc('home/state').set(home)).catch(() => {}); else lsSet('b4_home', home); rerender(); if (typeof updChoreBadge === 'function') updChoreBadge(); }
 const h0 = lsGet('b4_home', null); if (h0) home = { ...home, ...h0 };
 layouts = lsGet('b4_layouts', {});
 function saveLayout(id) { const L = layouts[id]; if (db) db.doc('layout/' + id).set(L).catch(() => toast('Could not save the room. Do you have edit access?')); else lsSet('b4_layouts', layouts); if (id === me.scene) rebuild(); }
@@ -178,7 +179,7 @@ function saveLayout(id) { const L = layouts[id]; if (db) db.doc('layout/' + id).
     watch('journal', v => (journal = v));
     watch('mail', v => { const before = mail.filter(m => m.to === me.who && !m.read).length; mail = v; const now = mail.filter(m => m.to === me.who && !m.read).length; if (now > before && me.who) toast('You have a new letter. Pick it up from the mailbox at home.'); });
     if (myId) watch('data/users/' + myId, v => (notesMine = v));
-    db.doc('home/state').onSnapshot(s => { if (s.exists) { home = { ...home, ...s.data() }; rerender(); } }, () => {});
+    db.doc('home/state').onSnapshot(s => { if (s.exists) { home = { ...home, ...s.data() }; rerender(); if (typeof choreNews === 'function') choreNews(); } }, () => {});
     db.doc('games/table').onSnapshot(s => { game = s.exists ? s.data() : null; if (drawer === 'games') rerender(); }, () => {});
     db.doc('music/now').onSnapshot(s => { if (s.exists) { music = s.data(); syncMusic(); if (drawer === 'music') RENDER.music(); } }, () => {});
     db.doc('weather/now').onSnapshot(s => { if (s.exists) { weather = s.data(); updStatus(); } }, () => {});

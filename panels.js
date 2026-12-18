@@ -72,8 +72,9 @@ const PANEL_ACTS = { browse: () => openBooks(S.room), coffee: () => openDrawer('
 RENDER.do = () => {
   const fx = effFx(), finds = FINDS.filter(f => f[3] === me.scene && !hasThing('find:' + f[0])).length;
   head('Things to do here', S.name + (finds ? ' · ' + finds + ' little thing' + (finds > 1 ? 's' : '') + ' to find (look for the sparkles)' : ''));
-  body(`<div class="list-acts">${(S.acts || []).map(([k, l]) => `<button class="act ${fx === k ? 'on' : ''}" data-act="${k}">${fx === k ? 'Stop: ' + esc(l.toLowerCase()) : esc(l)}</button>`).join('')}</div>
-  <p class="small muted">Tip: tap people to talk to them. Tap chairs, couches and benches to sit.</p>`);
+  const choresTop = typeof choresHTML === 'function' && atHome() && choresDue().length;
+  body(`${choresTop ? choresHTML() : ''}<div class="list-acts">${(S.acts || []).map(([k, l]) => `<button class="act ${fx === k ? 'on' : ''}" data-act="${k}">${fx === k ? 'Stop: ' + esc(l.toLowerCase()) : esc(l)}</button>`).join('')}</div>
+  <p class="small muted">Tip: tap people to talk to them. Tap chairs, couches and benches to sit.</p>${typeof choresHTML === 'function' && !choresTop ? choresHTML() : ''}`);
 };
 function actClick(k) {
   if (PANEL_ACTS[k]) { PANEL_ACTS[k](); return; }
@@ -169,6 +170,7 @@ RENDER.me = () => {
   head('Me', me.who ? 'You are playing as ' + NAME[me.who] + '.' : '');
   body(`<div id="installBox"></div><div class="row"><button class="btn" data-x="switch">Change character or nickname</button><button class="btn" data-x="bot">Practice partner: ${botOn ? 'on' : 'off'}</button></div>
   <p class="small">The practice partner keeps you company when the other one isn\u2019t online, so you can try everything alone.</p>
+  <h4>Camera</h4><div class="tabs"><button class="chip ${camMode !== 'close' ? 'on' : ''}" data-cam="still">Still (the place stays put)</button><button class="chip ${camMode === 'close' ? 'on' : ''}" data-cam="close">Close-up (moves gently)</button></div>
   <h4>Text size</h4><div class="textsize">${[['m', 'Normal'], ['l', 'Big'], ['xl', 'Bigger']].map(([k, l]) => `<button class="chip ${(document.body.classList.contains('ts-' + k) || (k === 'm' && !/ts-l|ts-xl/.test(document.body.className))) ? 'on' : ''}" data-ts="${k}">${l}</button>`).join('')}</div>
   <h4>Look</h4><div class="tabs"><button class="chip ${look === 'riso' ? 'on' : ''}" data-look="riso">Drawn comic</button><button class="chip ${look === 'pixel' ? 'on' : ''}" data-look="pixel">Pixel</button></div>
   <h4>Weather</h4><p class="small">${weather ? 'Real weather from ' + when(weather.at) + '. It updates while you play.' : 'The game shows the real weather in Paris, Münster and Prishtina.'}</p><div class="row"><button class="btn" data-x="wx">Check the weather now</button></div>
@@ -387,6 +389,7 @@ $('dBody').addEventListener('click', async e => {
   else if (d.rmnote) { if (d.priv && db && myId) { try { await db.doc('data/users/' + myId + '/' + d.rmnote).delete(); } catch (err) {} } else dbDel('notes', d.rmnote, 'notes'); }
   // me
   else if (d.x === 'switch') showPick();
+  else if (d.cam) { camMode = d.cam; save(); uiDirty = true; RENDER.me(); }
   else if (d.look) { look = d.look; applyLook(); save(); RENDER.me(); }
   else if (d.x === 'install') { if (window.installPrompt) { window.installPrompt.prompt(); window.installPrompt = null; } fillInstall(); }
   else if (d.x === 'copylink') { try { await navigator.clipboard.writeText(NET.link()); toast('Link copied. Send it only to ' + otherName() + '.'); } catch (err) { prompt('Copy this link:', NET.link()); } }
@@ -425,7 +428,7 @@ $('dBody').addEventListener('click', async e => {
   else if (d.drink) { const dr = DRINKS[+d.drink]; doAct('coffee'); homeWrite({ table: [...(home.table || []).slice(-3), { kind: 'drink', name: dr[0], col: dr[1] }] }); addThing('made', dr[0] + ' in our ' + ((CUPS.find(c => c[0] === home.cups) || CUPS[0])[1]).toLowerCase(), 'drink' + Date.now(), 'Kitchen'); }
   else if (d.x === 'nextstep') homeWrite({ cook: { ...home.cook, step: home.cook.step + 1 } });
   else if (d.x === 'stopcook') homeWrite({ cook: null });
-  else if (d.x === 'plate') { const r = RECIPES.find(x => x[0] === home.cook.rid); homeWrite({ cook: null, table: [...(home.table || []).slice(-3), { kind: 'dish', name: r[1], col: DISH_COL[r[2]] || '#C99A2E' }] }); addThing('made', r[1] + ', cooked together', 'dish' + Date.now(), 'Kitchen'); toast(r[1] + ' is on the table. Sit down and eat?'); }
+  else if (d.x === 'plate') { const r = RECIPES.find(x => x[0] === home.cook.rid); homeWrite({ cook: null, dishes: (home.dishes || 0) + 1, table: [...(home.table || []).slice(-3), { kind: 'dish', name: r[1], col: DISH_COL[r[2]] || '#C99A2E' }] }); addThing('made', r[1] + ', cooked together', 'dish' + Date.now(), 'Kitchen'); toast(r[1] + ' is on the table. Sit down and eat?'); }
   // build
   else if (d.x === 'gohome') goScene('home_living');
   else if (d.bcat) { buildCat = d.bcat; RENDER.build(); }
