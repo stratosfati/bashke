@@ -96,7 +96,7 @@ RENDER.lists = () => {
   if (!items.length) h += `<p class="muted">${listTab === 'mine' ? 'Nothing yet. Keep books in the bookshop, pick up little things in the city, order something in a café, cook at home, or receive things in letters.' : 'Nothing here yet.'}</p>`;
   for (const [c, l] of CATS) {
     const L = items.filter(t => t.cat === c); if (!L.length) continue;
-    h += `<h4>${l} <span class="muted">(${L.length})</span></h4><ul class="things">` + L.map(t => `<li><span>${esc(t.name)}</span><small>${esc(t.where || '')}${t.from ? ' · from ' + esc(NAME[t.from] || '') : ''}</small>${listTab === 'mine' ? `<span class="ia"><button class="mini" data-mailit="${esc(t.id)}">Send</button><button class="x" data-rm="${esc(t.id)}" aria-label="Remove">×</button></span>` : ''}</li>`).join('') + '</ul>';
+    h += `<h4>${CAT_ICON[c] || ''} ${l} <span class="muted">(${L.length})</span></h4><ul class="things">` + L.map(t => `<li><span class="ic" aria-hidden="true">${CAT_ICON[c] || '•'}</span><span>${esc(t.name)}</span><small>${esc(t.where || '')}${t.from ? ' · from ' + esc(NAME[t.from] || '') : ''}</small>${listTab === 'mine' ? `<span class="ia"><button class="mini" data-mailit="${esc(t.id)}">Send</button><button class="x" data-rm="${esc(t.id)}" aria-label="Remove">×</button></span>` : ''}</li>`).join('') + '</ul>';
   }
   if (!db) h += '<p class="small muted">Saved on this device only in the preview. In the shared link your lists live online.</p>';
   body(h);
@@ -169,6 +169,7 @@ RENDER.me = () => {
   head('Me', me.who ? 'You are playing as ' + NAME[me.who] + '.' : '');
   body(`<div id="installBox"></div><div class="row"><button class="btn" data-x="switch">Change character or nickname</button><button class="btn" data-x="bot">Practice partner: ${botOn ? 'on' : 'off'}</button></div>
   <p class="small">The practice partner keeps you company when the other one isn\u2019t online, so you can try everything alone.</p>
+  <h4>Text size</h4><div class="textsize">${[['m', 'Normal'], ['l', 'Big'], ['xl', 'Bigger']].map(([k, l]) => `<button class="chip ${(document.body.classList.contains('ts-' + k) || (k === 'm' && !/ts-l|ts-xl/.test(document.body.className))) ? 'on' : ''}" data-ts="${k}">${l}</button>`).join('')}</div>
   <h4>Look</h4><div class="tabs"><button class="chip ${look === 'riso' ? 'on' : ''}" data-look="riso">Drawn comic</button><button class="chip ${look === 'pixel' ? 'on' : ''}" data-look="pixel">Pixel</button></div>
   <h4>Weather</h4><p class="small">${weather ? 'Real weather from ' + when(weather.at) + '. It updates while you play.' : 'The game shows the real weather in Paris, Münster and Prishtina.'}</p><div class="row"><button class="btn" data-x="wx">Check the weather now</button></div>
   <h4>Playing together</h4><p class="small">${NET.ok ? 'Send ' + esc(otherName()) + ' your private link (below). Whoever opens it shares this world with you: lists, letters, notes, the kitchen, your rooms and music. Keep it between the two of you.' : 'Right now you are playing on this device only.'}</p>${NET.ok ? '<div class="row"><button class="btn love" data-x="copylink">Copy our private link</button></div>' : ''}<p class="small"></p>
@@ -275,12 +276,14 @@ const sugHTML = list => (list.length ? '<ul class="sugs">' + list.map(s => `<li>
 RENDER.market = () => {
   const S0 = SECTIONS.find(s => s[0] === marketSec) || SECTIONS[0], have = new Set([...basket, ...(useHome ? home.pantry : [])]);
   head('Supermarket, Münster', 'Everything here is vegetarian. Pick what looks good and see what you could cook.');
-  body(`<div class="tabs scrolltabs">${SECTIONS.map(s => `<button class="chip ${s[0] === marketSec ? 'on' : ''}" data-sec="${s[0]}">${esc(s[1])}</button>`).join('')}</div>
-  <h4>${esc(S0[1])} <span class="muted">${esc(S0[2])}</span></h4>
-  <div class="items">${ITEMS.filter(i => i[2] === marketSec).map(i => `<button class="item ${basket.has(i[0]) ? 'on' : ''} ${home.pantry.includes(i[0]) ? 'home' : ''}" data-item="${i[0]}"><b>${esc(i[1])}</b><small>${esc(i[3])}${home.pantry.includes(i[0]) ? ' · at home' : ''}</small></button>`).join('')}</div>
-  <h4>Basket (${basket.size})</h4><p>${basket.size ? [...basket].map(itemName).map(esc).join(', ') : '<span class="muted">Empty</span>'}</p>
+  body(`<h4>1. Choose an aisle</h4><div class="aisles">${SECTIONS.map(s => `<button class="aisle ${s[0] === marketSec ? 'on' : ''}" data-sec="${s[0]}"><i aria-hidden="true">${SEC_ICON[s[0]] || '🛒'}</i>${esc(s[1])}</button>`).join('')}</div>
+  <h4>2. Tap what you want · ${SEC_ICON[S0[0]] || ''} ${esc(S0[1])} <span class="muted small">${esc(S0[2])}</span></h4>
+  <div class="items">${ITEMS.filter(i => i[2] === marketSec).map(i => `<button class="item ${basket.has(i[0]) ? 'on' : ''} ${home.pantry.includes(i[0]) ? 'home' : ''}" data-item="${i[0]}" aria-pressed="${basket.has(i[0])}"><i aria-hidden="true">${itemIcon(i[0])}</i><b>${esc(i[1])}</b><small>${esc(i[3])}${home.pantry.includes(i[0]) ? ' · at home' : ''}</small></button>`).join('')}</div>
+  <h4>🧺 Your basket (${basket.size})</h4>${basket.size ? '<ul class="basket">' + [...basket].map(id => `<li><button data-item="${id}" aria-label="Take ${esc(itemName(id))} out of the basket">${itemIcon(id)} ${esc(itemName(id))} <span>×</span></button></li>`).join('') + '</ul>' : '<p class="muted">Empty. Tap things above to put them in.</p>'}
   <div class="row"><label class="tick"><input type="checkbox" id="useHome" ${useHome ? 'checked' : ''}> Also count what we have at home</label>${basket.size ? '<button class="btn" data-x="tofridge">Bring it home</button><button class="btn" data-x="clearbasket">Empty basket</button>' : ''}</div>
-  <h4>You could cook</h4>${sugHTML(suggestions(have))}`);
+  <h4 id="dishes">🍳 You could cook</h4>${sugHTML(suggestions(have))}
+  <div class="basketbar"><b>🧺 ${basket.size ? basket.size + ' in basket' : 'Basket is empty'}</b>${basket.size ? '<button class="btn" data-x="todishes">Dishes</button><button class="btn love" data-x="tofridge">Take home</button>' : ''}</div>`);
+  { const on = document.querySelector('.aisle.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' }); }
   $('useHome').onchange = e => { useHome = e.target.checked; RENDER.market(); };
 };
 RENDER.recipe = id => {
@@ -293,7 +296,7 @@ RENDER.recipe = id => {
 RENDER.fridge = () => {
   head('What we have at home', 'Tap what\u2019s really in your kitchen. Dishes you could make show up first.');
   const have = new Set(home.pantry);
-  body(`<h4>You could make</h4>${sugHTML(suggestions(have, 6))}` + SECTIONS.map(s => `<h4>${esc(s[1])}</h4><div class="items">${ITEMS.filter(i => i[2] === s[0]).map(i => `<button class="item ${have.has(i[0]) ? 'on' : ''}" data-pantry="${i[0]}"><b>${esc(i[1])}</b></button>`).join('')}</div>`).join('') + '<div class="row"><button class="btn" data-x="clearpantry">Clear everything</button></div>');
+  body(`<h4>🍳 You could make</h4>${sugHTML(suggestions(have, 6))}` + SECTIONS.map(s => `<h4>${SEC_ICON[s[0]] || ''} ${esc(s[1])}</h4><div class="items">${ITEMS.filter(i => i[2] === s[0]).map(i => `<button class="item ${have.has(i[0]) ? 'on' : ''}" data-pantry="${i[0]}" aria-pressed="${have.has(i[0])}"><i aria-hidden="true">${itemIcon(i[0])}</i><b>${esc(i[1])}</b></button>`).join('')}</div>`).join('') + '<div class="row"><button class="btn" data-x="clearpantry">Clear everything</button></div>');
 };
 RENDER.cupboard = () => {
   head('Cups and plates', 'Choose a set. You both see the same table.');
@@ -366,6 +369,7 @@ $('dBody').addEventListener('click', async e => {
   else if (d.x === 'silly') { qIndex = 100 + Math.floor(Math.random() * SILLY.length); RENDER.lists(); }
   else if (d.x === 'askq') { if (qIndex < 0) qIndex = 0; me.q = { i: qIndex, n: me.q.n + 1 }; pres(); toast('You asked ' + otherName() + ': ' + qText(qIndex)); }
   else if (d.tab) { listTab = d.tab; RENDER.lists(); }
+  else if (d.ts) { document.body.classList.remove('ts-l', 'ts-xl'); if (d.ts !== 'm') document.body.classList.add('ts-' + d.ts); try { localStorage.setItem('bashke_ts', d.ts); } catch (err) {} RENDER.me(); }
   else if (d.rm) dbDel('things', d.rm, 'things');
   else if (d.mailit) openDrawer('write', d.mailit);
   // mail
@@ -405,6 +409,7 @@ $('dBody').addEventListener('click', async e => {
   else if (d.sec) { marketSec = d.sec; RENDER.market(); }
   else if (d.item) { basket.has(d.item) ? basket.delete(d.item) : basket.add(d.item); RENDER.market(); }
   else if (d.x === 'tofridge') { homeWrite({ pantry: [...new Set([...home.pantry, ...basket])] }); toast('Unpacked at home: ' + [...basket].map(itemName).join(', ')); basket.clear(); RENDER.market(); }
+  else if (d.x === 'todishes') { const t2 = $('dishes'); if (t2) t2.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   else if (d.x === 'clearbasket') { basket.clear(); RENDER.market(); }
   else if (d.recipe) openDrawer('recipe', d.recipe);
   else if (d.x === 'backfood') openDrawer(me.scene === 'market' ? 'market' : 'cookpick');
