@@ -14,6 +14,7 @@ const LAUNCH = Date.UTC(2026, 11, 14), WEEK = 7 * 864e5;
 const libWeek = () => Math.max(0, Math.floor((Date.now() - LAUNCH) / WEEK));
 
 /* ---------- state ---------- */
+let camInset = 0;
 let uiDirty = true, drawer = null, drawerArg = null, qIndex = -1, buildMode = null;
 let store = {}; try { store = JSON.parse(localStorage.getItem('bashke4') || '{}'); } catch (e) {}
 const me = { who: store.who || null, name: store.name || '', scene: SC[store.scene] && SC[store.scene].kind !== 'map' ? store.scene : 'home_living', x: 3.5, y: 5.5, path: [], pose: 'stand', sz: 0, hold: false, moving: false,

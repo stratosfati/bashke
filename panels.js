@@ -3,12 +3,13 @@ const head = (title, sub) => { $('dTitle').textContent = title; $('dSub').textCo
 const body = h => { $('dBody').innerHTML = h; };
 const RENDER = {};
 function openDrawer(kind, arg) {
-  drawer = kind; drawerArg = arg; $('drawer').hidden = false;
+  drawer = kind; drawerArg = arg; $('drawer').hidden = false; document.body.classList.toggle('building', kind === 'build');
   try { RENDER[kind](arg); } catch (e) { console.error(e); body('<p class="muted">This panel had a problem. Close it and try again.</p>'); }
-  if (innerWidth < 980) setTimeout(() => $('drawer').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 30);
+  if (innerWidth < 980 && !document.documentElement.classList.contains('phone')) setTimeout(() => $('drawer').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 30);
+  setTimeout(fitBuildCam, 40);
   uiDirty = true;
 }
-function closeDrawer() { if (drawer === 'msgs' && typeof markMsgsRead === 'function') markMsgsRead(); drawer = null; $('drawer').hidden = true; chatWith = null; if (me.bk >= 0) { me.bk = -1; pres(); } buildMode = null; uiDirty = true; }
+function closeDrawer() { if (drawer === 'msgs' && typeof markMsgsRead === 'function') markMsgsRead(); drawer = null; $('drawer').hidden = true; chatWith = null; if (me.bk >= 0) { me.bk = -1; pres(); } buildMode = null; document.body.classList.remove('building'); camInset = 0; uiDirty = true; }
 $('drawerClose').onclick = closeDrawer;
 const when = ts => { const d = new Date(ts || Date.now()); return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }); };
 const qText = i => (i >= 100 ? SILLY[i - 100] : QUESTIONS[i]) || '';
@@ -325,19 +326,50 @@ const DISH_COL = { Italian: '#C9452E', Chinese: '#D98A2B', Japanese: '#E9D9B8', 
 
 /* ---------- rearranging your home ---------- */
 let buildCat = 'Sit';
+/* on a phone the rearrange panel sits at the bottom, so the room moves up into the space above it */
+function fitBuildCam() {
+  const ph = document.documentElement.classList.contains('phone');
+  if (drawer !== 'build' || !ph) { camInset = 0; uiDirty = true; return; }
+  const r = cv.getBoundingClientRect(), d = $('drawer').getBoundingClientRect();
+  camInset = r.height ? Math.max(0, Math.min(.7, (r.bottom - d.top) / r.height)) : 0; uiDirty = true;
+}
+addEventListener('resize', () => setTimeout(fitBuildCam, 60));
+const PROP_ICON = { couch: '🛋️', armchair: '💺', chair: '🪑', table: '🍽️', coffeetable: '☕', desk: '🖥️', bed: '🛏️', bookshelf: '📚', lowshelf: '📚', lamp: '💡', plant: '🪴', monstera: '🌿', piano: '🎹', recordplayer: '🎶', gametable: '♟️', tv: '🎬', candles: '🕯️', cat: '🐈', rug: '🟠', kilim: '🟥', fridge: '🧊', counter: '🟫', stove: '🍳', coffeemaker: '☕', sink: '🚰', cupboard: '🍵', bathtub: '🛁', basin: '🚿', towel: '🧺', mailbox: '📮', window: '🪟', tree: '🌳' };
+const propIcon = t => PROP_ICON[t] || '📦';
 RENDER.build = () => {
   if (!S.editable) { head('Rearrange', 'You can rearrange the rooms of your home.'); body('<div class="row"><button class="btn go" data-x="gohome">Go home</button></div>'); return; }
   buildMode = buildMode || { sel: -1, placing: null, moving: false };
   const L = S, cats = [...new Set(CATALOG.map(t => PROPS[t].cat))];
   const sel = buildMode.sel >= 0 ? L.props[buildMode.sel] : null;
-  head('Rearrange: ' + S.name, buildMode.placing ? 'Tap a free spot on the floor to place the ' + PROPS[buildMode.placing].name.toLowerCase() + '.' : buildMode.moving ? 'Tap where it should go.' : 'Tap something in the room to move, turn, recolour or remove it. Or add something new.');
-  body(`${sel ? `<div class="selbox"><b>${esc(PROPS[sel.t].name)}</b><div class="row"><button class="btn" data-b="move">Move</button><button class="btn" data-b="turn">Turn</button><button class="btn" data-b="color">Colour</button><button class="btn" data-b="remove">Put away</button><button class="btn" data-b="done">Done</button></div></div>` : ''}
-  <h4>Add something</h4><div class="tabs scrolltabs">${cats.map(c => `<button class="chip ${buildCat === c ? 'on' : ''}" data-bcat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-  <div class="items">${CATALOG.filter(t => PROPS[t].cat === buildCat).map(t => `<button class="item ${buildMode.placing === t ? 'on' : ''}" data-place="${t}"><b>${esc(PROPS[t].name)}</b></button>`).join('')}</div>
+  head('Rearrange: ' + S.name, sel ? 'Use the arrows to move it, or tap the floor where it should go.' : 'Tap a piece in the room, or pick it from the list below.');
+  let h = '';
+  if (sel) h += `<div class="selbox"><p class="selname">${propIcon(sel.t)} <b>${esc(PROPS[sel.t].name)}</b></p>
+    <div class="pad" role="group" aria-label="Move it">
+      <button class="btn" data-mv="-1,0" aria-label="Move up and left">↖</button><button class="btn" data-mv="0,-1" aria-label="Move up and right">↗</button>
+      <button class="btn" data-mv="0,1" aria-label="Move down and left">↙</button><button class="btn" data-mv="1,0" aria-label="Move down and right">↘</button>
+    </div>
+    <div class="row"><button class="btn" data-b="turn">↻ Turn</button><button class="btn" data-b="color">🎨 Colour</button><button class="btn" data-b="remove">Put away</button><button class="btn love" data-b="done">Done</button></div></div>`;
+  else h += `<h4>In this room</h4><div class="pieces">${L.props.map((p, i) => `<button class="chip" data-piece="${i}">${propIcon(p.t)} ${esc(PROPS[p.t] ? PROPS[p.t].name : p.t)}</button>`).join('')}</div>`;
+  h += `<h4>Add something</h4><div class="tabs scrolltabs">${cats.map(c => `<button class="chip ${buildCat === c ? 'on' : ''}" data-bcat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+  <div class="items">${CATALOG.filter(t => PROPS[t].cat === buildCat).map(t => `<button class="item" data-place="${t}"><i aria-hidden="true">${propIcon(t)}</i><b>${esc(PROPS[t].name)}</b></button>`).join('')}</div>
   <h4>Walls</h4><div class="swatches">${Object.keys(WALLS).filter(k => k !== 'glass').map(k => `<button class="sw ${S.wallc === k ? 'on' : ''}" data-wall="${k}" style="background:${WALLS[k]}" aria-label="${k} walls"></button>`).join('')}</div>
   <h4>Floor</h4><div class="tabs">${['wood', 'darkwood', 'herring', 'tiles', 'mint', 'terracotta', 'carpet'].map(k => `<button class="chip ${S.floor === k ? 'on' : ''}" data-floor="${k}">${k}</button>`).join('')}</div>
-  <div class="row"><button class="btn" data-b="reset">Back to how it was</button><button class="btn love" data-b="close">Finished</button></div>`);
+  <div class="row"><button class="btn" data-b="reset">Back to how it was</button><button class="btn love" data-b="close">Finished</button></div>`;
+  body(h);
 };
+/* put a new piece on the first free spot near the middle of the room */
+function placeNew(t) {
+  const cx0 = Math.floor(S.w / 2), cy0 = Math.floor(S.h / 2); let best = null;
+  for (let r = 0; r < Math.max(S.w, S.h) && !best; r++) for (let i = cx0 - r; i <= cx0 + r && !best; i++) for (let j = cy0 - r; j <= cy0 + r && !best; j++) if (fits(S.props, t, i, j, 0, -1)) best = [i, j];
+  if (!best) { toast('There\u2019s no free space for that. Put something away first.'); return; }
+  editLayout(L => { L.props.push({ t, x: best[0], y: best[1], r: 0 }); buildMode.sel = L.props.length - 1; });
+  toast(propIcon(t) + ' Added. Use the arrows to move it where you like.');
+}
+function nudge(dx, dy) {
+  const p = S.props[buildMode.sel]; if (!p) return;
+  if (!fits(S.props, p.t, p.x + dx, p.y + dy, p.r, buildMode.sel)) { toast('It can\u2019t go further that way'); return; }
+  editLayout(L => { L.props[buildMode.sel].x += dx; L.props[buildMode.sel].y += dy; });
+}
 function editLayout(fn) { const id = me.scene; const cur = scene(id); const L = { props: cur.props.map(p => ({ ...p })), wallc: cur.wallc, floor: cur.floor }; fn(L); layouts[id] = L; saveLayout(id); rebuild(); RENDER.build(); }
 function reserved(i, j) { for (const d of S.deco || []) if (d.to) { const di = d.wall === 'L' ? 0 : Math.floor(d.at), dj = d.wall === 'L' ? Math.floor(d.at) : 0; if (i === di && j === dj) return true; } return false; }
 function fits(props, t, x, y, r, ignore) {
@@ -350,12 +382,18 @@ function fits(props, t, x, y, r, ignore) {
 }
 function buildClick(x, y) {
   const [gx, gy] = screenToGrid(x, y + 4), i = Math.floor(gx), j = Math.floor(gy);
-  if (buildMode.placing) { const t = buildMode.placing; if (!fits(S.props, t, i, j, 0, -1)) { toast('That doesn\u2019t fit there'); return; } editLayout(L => { L.props.push({ t, x: i, y: j, r: 0 }); buildMode.sel = L.props.length - 1; }); buildMode.placing = null; RENDER.build(); return; }
-  if (buildMode.moving && buildMode.sel >= 0) { const p = S.props[buildMode.sel]; if (!fits(S.props, p.t, i, j, p.r, buildMode.sel)) { toast('That doesn\u2019t fit there'); return; } editLayout(L => { L.props[buildMode.sel].x = i; L.props[buildMode.sel].y = j; }); buildMode.moving = false; RENDER.build(); return; }
-  const hs = (hitAt(x, y) || []).filter(h => h.kind === 'prop');
-  if (hs.length) { buildMode.sel = S.props.indexOf(hs[0].p); RENDER.build(); return; }
-  const k = S.props.findIndex(p => { const [w, d] = dims(p); return i >= p.x && i < p.x + w && j >= p.y && j < p.y + d; });
-  buildMode.sel = k; RENDER.build();
+  const hs = (hitAt(x, y) || []).filter(h => h.kind === 'prop'), solidHit = hs.find(h => PROPS[h.p.t].solid), anyHit = solidHit || hs[0];
+  if (buildMode.sel >= 0 && S.props[buildMode.sel]) {
+    const p = S.props[buildMode.sel];
+    if (solidHit && S.props.indexOf(solidHit.p) !== buildMode.sel) { buildMode.sel = S.props.indexOf(solidHit.p); RENDER.build(); return; }
+    if (anyHit && anyHit.p === p) return;
+    if (i === p.x && j === p.y) return;
+    if (!fits(S.props, p.t, i, j, p.r, buildMode.sel)) { toast('It doesn\u2019t fit there. Try the arrows.'); return; }
+    editLayout(L => { L.props[buildMode.sel].x = i; L.props[buildMode.sel].y = j; }); return;
+  }
+  if (anyHit) { buildMode.sel = S.props.indexOf(anyHit.p); RENDER.build(); return; }
+  const k = S.props.findIndex(q => { const [w, d] = dims(q); return i >= q.x && i < q.x + w && j >= q.y && j < q.y + d; });
+  if (k >= 0) { buildMode.sel = k; RENDER.build(); }
 }
 function drawBuildOverlay(t) {
   for (let i = 0; i < S.w; i++) for (let j = 0; j < S.h; j++) poly([iso(i, j), iso(i + 1, j), iso(i + 1, j + 1), iso(i, j + 1)], null, 'rgba(255,255,255,.18)');
@@ -432,14 +470,16 @@ $('dBody').addEventListener('click', async e => {
   // build
   else if (d.x === 'gohome') goScene('home_living');
   else if (d.bcat) { buildCat = d.bcat; RENDER.build(); }
-  else if (d.place) { buildMode.placing = buildMode.placing === d.place ? null : d.place; buildMode.sel = -1; RENDER.build(); }
+  else if (d.place) { buildMode.placing = null; placeNew(d.place); }
+  else if (d.piece !== undefined) { buildMode.sel = +d.piece; buildMode.moving = true; RENDER.build(); }
+  else if (d.mv) { const [dx, dy] = d.mv.split(',').map(Number); nudge(dx, dy); }
   else if (d.wall) editLayout(L => { L.wallc = d.wall; });
   else if (d.floor) editLayout(L => { L.floor = d.floor; });
   else if (d.b === 'move') { buildMode.moving = true; RENDER.build(); }
   else if (d.b === 'turn') { const p = S.props[buildMode.sel]; if (p && fits(S.props, p.t, p.x, p.y, p.r ? 0 : 1, buildMode.sel)) editLayout(L => { L.props[buildMode.sel].r = p.r ? 0 : 1; }); else toast('No room to turn it here'); }
   else if (d.b === 'color') editLayout(L => { const p = L.props[buildMode.sel]; const i = PAL.indexOf(p.c); p.c = PAL[(i + 1) % PAL.length]; });
   else if (d.b === 'remove') { editLayout(L => { L.props.splice(buildMode.sel, 1); }); buildMode.sel = -1; RENDER.build(); }
-  else if (d.b === 'done') { buildMode.sel = -1; buildMode.moving = false; RENDER.build(); }
+  else if (d.b === 'done') { buildMode.sel = -1; buildMode.moving = false; RENDER.build(); setTimeout(fitBuildCam, 40); }
   else if (d.b === 'reset') { editLayout(L => { L.props = SC[me.scene].props.map(p => ({ ...p })); L.wallc = SC[me.scene].wallc; L.floor = SC[me.scene].floor; }); }
   else if (d.b === 'close') closeDrawer();
   else if (d.game || d.gm !== undefined || d.gx) gameClick(d);
