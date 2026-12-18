@@ -151,7 +151,7 @@ function draw(t) {
     const top = iso(p.x + w / 2, p.y + d / 2, P.flatProp ? 2 : (p.t === 'building' ? (p.h || 50) : p.t === 'dome' || p.t === 'library' ? 50 : 30));
     const a = iso(p.x, p.y + d), b = iso(p.x + w, p.y), c2 = iso(p.x + w, p.y + d);
     const box2 = [Math.min(a[0], c2[0], top[0] - 6), Math.min(top[1], b[1]) - 6, Math.max(b[0], c2[0], top[0] + 6), Math.max(a[1], c2[1])];
-    hits.push({ box: box2, kind: 'prop', p, key });
+    hits.push({ box: P.light || (P.act && w * d === 1) ? [Math.min(a[0], c2[0], top[0] - 9), box2[1] - 6, Math.max(b[0], c2[0], top[0] + 9), box2[3]] : box2, kind: 'prop', p, key, z: P.light || (P.act && w * d === 1) ? 1 : 0 });
   }
   if (sc.kind !== 'map') {
     for (const f of FINDS) {
@@ -211,7 +211,7 @@ function draw(t) {
   if (couple === 'kiss') { const mid = (ents[0].sx + ents[1].sx) / 2, top = Math.min(ents[0].sy, ents[1].sy) - 52; heart(mid - 3, top - Math.round(((t - anim.t0) * 6) % 8)); }
   list.forEach(d => d.late && d.late());
   if (typeof lightOn === 'function' && viewScene === me.scene && sc.editable && !lightOn()) { cx.save(); cx.setTransform(RS, 0, 0, RS, 0, 0); cx.fillStyle = 'rgba(8,10,36,.55)'; cx.fillRect(0, 0, LW, LH); cx.restore(); }
-  if (typeof myNewPostits === 'function' && viewScene === me.scene && me.who && myNewPostits().length) for (const p of sc.props) if (p.t === 'nightstand') { const [sx, sy] = iso(p.x + .5, p.y + .5, 30); nameTag('📝 a note for you', sx, sy - 6, 'rgba(47,94,70,.92)', '#fff'); }
+  if (typeof myNewPostits === 'function' && viewScene === me.scene && me.who && myNewPostits().length) for (const p of sc.props) if (p.t === 'desk' && sc.editable) { const [sx, sy] = iso(p.x + 1, p.y + .5, 30); nameTag('📝 a note for you', sx, sy - 6, 'rgba(47,94,70,.92)', '#fff'); }
   if (typeof choreSigns === 'function') choreSigns();
   // name tags for the two of you
   if (ents.length) {
@@ -282,6 +282,7 @@ cv.addEventListener('pointerdown', e => {
       const P = PROPS[h.p.t];
       if (h.p.t === 'stall' && me.scene === 'market') { openMarket(h.p.bakery ? 'bakery' : 'fruitveg'); return; }
       if (h.p.t === 'fridge' && me.scene === 'market') { openMarket('dairy'); return; }
+      if (h.p.t === 'desk' && S.editable && viewScene === me.scene && typeof postitsHere === 'function') { openDrawer('postit'); return; }
       { const ch = typeof choreForProp === 'function' && viewScene === me.scene ? choreForProp(h.p.t) : null; if (ch) { doChore(ch.id); return; } }
       if (P.act) { propAct(P.act, h.p); return; }
       if (P.sit) { standUp(); me.leftSeat = false; const [w, d] = dims(h.p); const spots = P.sit.map(([a, b]) => ({ x: h.p.x + (h.p.r ? b : a), y: h.p.y + (h.p.r ? a : b), z: P.seatZ })); const [gx, gy] = screenToGrid(x, y); spots.sort((a, b) => Math.hypot(a.x - gx, a.y - gy) - Math.hypot(b.x - gx, b.y - gy)); me.pendingSeat = spots[0]; walkTo(me, ...seatApproach(spots[0])); return; }

@@ -71,7 +71,7 @@ RENDER.together = () => {
 $('dBody').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b && drawer === 'together') { quickAct(b.dataset.q); setTimeout(() => drawer === 'together' && RENDER.together(), 50); } });
 
 /* ---------- things to do here ---------- */
-const PANEL_ACTS = { browse: () => openBooks(S.room), coffee: () => openDrawer('coffee'), cook: () => openDrawer(cooking() ? 'cook' : 'cookpick'), fridge: () => openDrawer('fridge'), table: () => openDrawer('cupboard'), games: () => openDrawer('games'), build: () => openDrawer('build'), shop: () => openMarket('fruitveg'), notes: () => openDrawer('notes'), order: () => openDrawer('order'), market: () => openDrawer('order') };
+const PANEL_ACTS = { postit: () => openDrawer('postit'), light: () => { if (typeof toggleLight === 'function') toggleLight(); if (drawer === 'do') RENDER.do(); }, browse: () => openBooks(S.room), coffee: () => openDrawer('coffee'), cook: () => openDrawer(cooking() ? 'cook' : 'cookpick'), fridge: () => openDrawer('fridge'), table: () => openDrawer('cupboard'), games: () => openDrawer('games'), build: () => openDrawer('build'), shop: () => openMarket('fruitveg'), notes: () => openDrawer('notes'), order: () => openDrawer('order'), market: () => openDrawer('order') };
 RENDER.do = () => {
   const fx = effFx(), finds = FINDS.filter(f => f[3] === me.scene && !hasThing('find:' + f[0])).length;
   head('Things to do here', S.name + (finds ? ' · ' + finds + ' little thing' + (finds > 1 ? 's' : '') + ' to find (look for the sparkles)' : ''));

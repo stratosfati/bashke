@@ -41,7 +41,7 @@ function withNightstand(id, props) {
   const spots = [[bed.x - 1, bed.y], [bed.x + bw, bed.y], [bed.x - 1, bed.y + 1], [bed.x + bw, bed.y + 1], [bed.x, bed.y + bd], [bed.x - 1, bed.y + bd]];
   const sp = spots.find(([i, j]) => !taken(i, j)); return sp ? [...props, { t: 'nightstand', x: sp[0], y: sp[1], r: 0 }] : props;
 }
-function scene(id) { const s = SC[id]; if (!s) return SC.home_living; if (!s.editable || !layouts[id]) return s; const L = layouts[id]; return { ...s, props: L.v >= 2 ? (Array.isArray(L.props) ? L.props.filter(p => PROPS[p.t]) : s.props) : withNightstand(id, Array.isArray(L.props) ? L.props.filter(p => PROPS[p.t]) : s.props), wallc: WALLS[L.wallc] ? L.wallc : s.wallc, floor: FLOORS[L.floor] ? L.floor : s.floor }; }
+function scene(id) { const s = SC[id]; if (!s) return SC.home_living; if (!s.editable || !layouts[id]) return s; const L = layouts[id]; return { ...s, props: (Array.isArray(L.props) ? L.props : s.props).filter(p => PROPS[p.t] && p.t !== 'nightstand'), wallc: WALLS[L.wallc] ? L.wallc : s.wallc, floor: FLOORS[L.floor] ? L.floor : s.floor }; }
 let S = scene(me.scene), blocked = [];
 function rebuild() {
   S = scene(me.scene); blocked = Array.from({ length: S.w }, () => Array(S.h).fill(false));
