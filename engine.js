@@ -214,7 +214,7 @@ function draw(t) {
     const labs = ents.map((e, i) => { const sit = fr[i] === 'sit' || fr[i] === 'sithappy'; return { text: e.isMe ? (me.name || NAME[me.who]) : pName(e.c), x: e.sx, y: (sit ? e.sy - 39 : e.sy - 47 + (e.c.who === 'ajo' ? 4 : 0)) - 13 }; });
     cx.font = '7px Silkscreen, monospace'; labs.forEach(l => (l.w = cx.measureText(l.text).width + 6));
     if (labs.length > 1) { const [A, B] = labs[0].x <= labs[1].x ? labs : [labs[1], labs[0]], need = (A.w + B.w) / 2 + 2; if (B.x - A.x < need && Math.abs(A.y - B.y) < 10) { const push = (need - (B.x - A.x)) / 2; A.x -= push; B.x += push; } }
-    labs.forEach(l => nameTag(l.text, l.x, l.y));
+    // (no name tags above the two of you: you can tell each other apart, and they took space)
     if (typeof sayNow !== 'undefined') ents.forEach((en, i) => { const s = sayNow[en.c.who]; if (s && s.until > t) nameTag(s.text, labs[i].x, labs[i].y - 17, 'say'); });
   }
   // maps: labels and where the other one is
