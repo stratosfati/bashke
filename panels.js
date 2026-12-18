@@ -173,7 +173,7 @@ RENDER.me = () => {
   <h4>Look</h4><div class="tabs"><button class="chip ${look === 'riso' ? 'on' : ''}" data-look="riso">Drawn comic</button><button class="chip ${look === 'pixel' ? 'on' : ''}" data-look="pixel">Pixel</button></div>
   <h4>Weather</h4><p class="small">${weather ? 'Real weather from ' + when(weather.at) + '. It updates while you play.' : 'The game shows the real weather in Paris, Münster and Prishtina.'}</p><div class="row"><button class="btn" data-x="wx">Check the weather now</button></div>
   <h4>Playing together</h4><p class="small">${NET.ok ? 'Only someone with your private link can come into your world. To give it to ' + esc(otherName()) + ', copy the link below and send it to her privately. She opens it once, then adds it to her home screen. Never post it anywhere public.' : 'Right now you are playing on this device only.'}</p>${NET.ok ? '<div class="row"><button class="btn love" data-x="copylink">Copy our private link</button></div>' : ''}<p class="small"></p>
-  <h4>Version</h4><p class="small">Bashkë version 19. Updates arrive on their own when you open the app.</p>
+  <h4>Version</h4><p class="small">Bashkë version ${typeof BASHKE_VERSION !== 'undefined' ? BASHKE_VERSION : ''}. Updates arrive on their own when you open the app. If something looks old, tap the button.</p><div class="row"><button class="btn" data-x="update">Get the newest version</button></div>
   <h4>House rules</h4><p class="small">This is a kind place. The people in the city are written to be warm and respectful to everyone, and never hateful.</p>`);
   fillInstall();
 };
@@ -410,6 +410,7 @@ $('dBody').addEventListener('click', async e => {
   else if (d.sec) { marketSec = d.sec; RENDER.market(); }
   else if (d.item) { basket.has(d.item) ? basket.delete(d.item) : basket.add(d.item); RENDER.market(); }
   else if (d.x === 'tofridge') { homeWrite({ pantry: [...new Set([...home.pantry, ...basket])] }); toast('Unpacked at home: ' + [...basket].map(itemName).join(', ')); basket.clear(); RENDER.market(); }
+  else if (d.x === 'update') { toast('Getting the newest version…'); try { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.unregister())); const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch (err) {} location.replace(location.pathname + '?fresh=' + Date.now() + location.hash); }
   else if (d.x === 'todishes') { const t2 = $('dishes'); if (t2) t2.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   else if (d.x === 'clearbasket') { basket.clear(); RENDER.market(); }
   else if (d.recipe) openDrawer('recipe', d.recipe);
