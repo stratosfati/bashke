@@ -21,9 +21,11 @@ const cam = { ox: 160, oy: 60, z: 1, VW: LW, VH: LH };
 const camF = { x: 0, y: 0, id: '', from: null, to: null, t0: 0 };
 const easeIO = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
 function setCam(sc, focus) {
-  const dh = (sc.w + sc.h) * TH / 2, dw = (sc.w + sc.h) * TW / 2, top = sc.kind === 'room' ? 84 : sc.kind === 'map' ? 64 : 58, bottom = 14;
+  const dh = (sc.w + sc.h) * TH / 2, dw = (sc.w + sc.h) * TW / 2, bottom = 14;
+  // while rearranging on a phone, crop most of the wall height so the floor and furniture get big
+  const building = typeof buildMode !== 'undefined' && buildMode && typeof camInset === 'number' && camInset > 0, top = sc.kind === 'room' ? (building ? 30 : 84) : sc.kind === 'map' ? 64 : 58;
   const inset = typeof camInset === 'number' ? camInset : 0, LHe = LH * (1 - inset);
-  const fit = Math.min(LW * .97 / dw, LHe * .97 / (dh + top + bottom), 2.4);
+  const fit = Math.min(LW * (building ? 1.02 : .97) / dw, LHe * .97 / (dh + top + bottom), building ? 3.2 : 2.4);
   const tall = LH > LW * 1.05, follow = tall && sc.kind !== 'map' && focus && typeof camMode !== 'undefined' && camMode === 'close';
   cam.z = follow ? Math.min(Math.max(fit * 1.45, fit), 2.7) : fit;
   cam.VW = LW / cam.z; cam.VH = LH / cam.z;

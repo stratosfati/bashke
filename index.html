@@ -91,7 +91,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </style>
 <div class="wrap">
 <main>
-  <header><h1>Bash<span>kë</span></h1><span class="wx" id="wx"></span><span class="ver">v30</span></header>
+  <header><h1>Bash<span>kë</span></h1><span class="wx" id="wx"></span><span class="ver">v31</span></header>
   <div class="case">
     <div class="screen">
       <canvas id="cv" width="320" height="240" aria-label="Game world: tap to walk, tap people, furniture and shelves to use them"></canvas><div class="labels" id="labels" aria-hidden="true"></div>
@@ -341,12 +341,18 @@ html.phone .side .dhead{position:sticky;top:-14px;background:var(--paper);z-inde
 html.phone .basketbar{margin:16px -18px -22px}
 html.phone .quick{bottom:12px}
 html.phone .bubble{max-width:min(80%,340px)}
-html.phone body.building .side{max-height:48vh;max-height:48dvh}
-html.zoomed body.building .side{max-height:calc(48dvh / var(--z))}
+html.phone body.building .side{max-height:34vh;max-height:34dvh;padding-bottom:12px}
+html.phone body.building .side .dhead p{display:none}
+html.zoomed body.building .side{max-height:calc(34dvh / var(--z))}
 .selname{margin:0 0 8px;font-size:calc(var(--fs)*1.1)}
 .pad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:260px;margin:4px auto 10px}
 .pad .btn{min-height:58px;font-size:28px;line-height:1;padding:0}
 .pieces{display:flex;flex-wrap:wrap;gap:8px}
+.strip{display:flex;gap:8px;overflow-x:auto;flex-wrap:nowrap;padding:2px 2px 8px;margin:0 -4px}.strip>*{flex:none}
+.strip .item{min-height:88px;width:112px}
+.pad4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:2px 0 10px}.pad4 .btn{min-height:56px;font-size:28px;line-height:1;padding:0}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.grid4 .btn{padding:6px 2px;min-height:50px;font-size:calc(var(--fs)*.82);white-space:nowrap}
+.row.tight{gap:8px;margin-top:6px}.row.tight .btn{padding:8px 14px;min-height:48px}
 .postits{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;margin:6px 0 4px}
 .postit{margin:0;padding:16px 14px 12px;min-height:130px;color:#2A2218;transform:rotate(var(--tilt,0deg));box-shadow:0 6px 12px #0003,inset 0 -10px 18px #0000000d;position:relative;display:flex;flex-direction:column}
 .postit::before{content:'';position:absolute;top:-8px;left:50%;width:54px;height:16px;transform:translateX(-50%) rotate(-2deg);background:rgba(255,255,255,.55);box-shadow:0 1px 2px #0002}
@@ -375,29 +381,29 @@ body.riso.phone .status span#status{background:#FBF7EC;color:#231F1C;border:1.5p
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="config.js?v=30"></script>
-<script src="net.js?v=30"></script>
-<script src="sprites.js?v=30"></script>
-<script src="iso.js?v=30"></script>
-<script src="books.js?v=30"></script>
-<script src="food.js?v=30"></script>
-<script src="icons.js?v=30"></script>
-<script src="people.js?v=30"></script>
-<script src="talk.js?v=30"></script>
-<script src="world.js?v=30"></script>
-<script src="props.js?v=30"></script>
-<script src="app.js?v=30"></script>
-<script src="riso.js?v=30"></script>
-<script src="engine.js?v=30"></script>
-<script src="panels.js?v=30"></script>
-<script src="games.js?v=30"></script>
-<script src="talkus.js?v=30"></script>
-<script src="chores.js?v=30"></script>
-<script src="bedside.js?v=30"></script>
-<script src="studio.js?v=30"></script>
-<script src="music.js?v=30"></script>
+<script src="config.js?v=31"></script>
+<script src="net.js?v=31"></script>
+<script src="sprites.js?v=31"></script>
+<script src="iso.js?v=31"></script>
+<script src="books.js?v=31"></script>
+<script src="food.js?v=31"></script>
+<script src="icons.js?v=31"></script>
+<script src="people.js?v=31"></script>
+<script src="talk.js?v=31"></script>
+<script src="world.js?v=31"></script>
+<script src="props.js?v=31"></script>
+<script src="app.js?v=31"></script>
+<script src="riso.js?v=31"></script>
+<script src="engine.js?v=31"></script>
+<script src="panels.js?v=31"></script>
+<script src="games.js?v=31"></script>
+<script src="talkus.js?v=31"></script>
+<script src="chores.js?v=31"></script>
+<script src="bedside.js?v=31"></script>
+<script src="studio.js?v=31"></script>
+<script src="music.js?v=31"></script>
 <script>
-const BASHKE_VERSION = 30;
+const BASHKE_VERSION = 31;
 (function () {
   try { const ts = localStorage.getItem('bashke_ts'); if (ts && ts !== 'm') document.body.classList.add('ts-' + ts); } catch (e) {}
   const el = document.getElementById('worldNote');

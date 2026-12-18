@@ -9,7 +9,7 @@ function openDrawer(kind, arg) {
   setTimeout(fitBuildCam, 40);
   uiDirty = true;
 }
-function closeDrawer() { if (drawer === 'msgs' && typeof markMsgsRead === 'function') markMsgsRead(); drawer = null; $('drawer').hidden = true; chatWith = null; if (me.bk >= 0) { me.bk = -1; pres(); } buildMode = null; document.body.classList.remove('building'); camInset = 0; uiDirty = true; }
+function closeDrawer() { if (drawer === 'msgs' && typeof markMsgsRead === 'function') markMsgsRead(); drawer = null; $('drawer').hidden = true; chatWith = null; if (me.bk >= 0) { me.bk = -1; pres(); } buildMode = null; buildView = 'main'; document.body.classList.remove('building'); camInset = 0; uiDirty = true; }
 $('drawerClose').onclick = closeDrawer;
 const when = ts => { const d = new Date(ts || Date.now()); return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }); };
 const qText = i => (i >= 100 ? SILLY[i - 100] : QUESTIONS[i]) || '';
@@ -338,26 +338,34 @@ function fitBuildCam() {
 addEventListener('resize', () => setTimeout(fitBuildCam, 60));
 const PROP_ICON = { couch: '🛋️', armchair: '💺', chair: '🪑', table: '🍽️', coffeetable: '☕', desk: '🖥️', bed: '🛏️', bookshelf: '📚', lowshelf: '📚', lamp: '💡', plant: '🪴', monstera: '🌿', piano: '🎹', recordplayer: '🎶', gametable: '♟️', tv: '🎬', candles: '🕯️', cat: '🐈', rug: '🟠', kilim: '🟥', fridge: '🧊', counter: '🟫', stove: '🍳', coffeemaker: '☕', sink: '🚰', cupboard: '🍵', bathtub: '🛁', basin: '🚿', towel: '🧺', mailbox: '📮', window: '🪟', tree: '🌳' };
 const propIcon = t => PROP_ICON[t] || '📦';
+let buildView = 'main';
 RENDER.build = () => {
   if (!S.editable) { head('Rearrange', 'You can rearrange the rooms of your home, the tattoo studio and the PhD corner.'); body('<div class="row"><button class="btn go" data-x="gohome">Go home</button></div>'); return; }
   buildMode = buildMode || { sel: -1, placing: null, moving: false };
   const L = S, cats = [...new Set(CATALOG.map(t => PROPS[t].cat))];
   const sel = buildMode.sel >= 0 ? L.props[buildMode.sel] : null;
-  head('Rearrange: ' + S.name, sel ? 'Use the arrows to move it, or tap the floor where it should go.' : 'Tap a piece in the room, or pick it from the list below.');
   let h = '';
-  if (sel) h += `<div class="selbox"><p class="selname">${propIcon(sel.t)} <b>${esc(PROPS[sel.t].name)}</b></p>
-    <div class="pad" role="group" aria-label="Move it">
-      <button class="btn" data-mv="-1,0" aria-label="Move up and left">↖</button><button class="btn" data-mv="0,-1" aria-label="Move up and right">↗</button>
-      <button class="btn" data-mv="0,1" aria-label="Move down and left">↙</button><button class="btn" data-mv="1,0" aria-label="Move down and right">↘</button>
-    </div>
-    <div class="row"><button class="btn" data-b="turn">↻ Turn</button><button class="btn" data-b="color">🎨 Colour</button><button class="btn" data-b="remove">Put away</button><button class="btn love" data-b="done">Done</button></div></div>`;
-  else h += `<h4>In this room</h4><div class="pieces">${L.props.map((p, i) => `<button class="chip" data-piece="${i}">${propIcon(p.t)} ${esc(PROPS[p.t] ? PROPS[p.t].name : p.t)}</button>`).join('')}</div>`;
-  h += `<h4>Add something</h4><div class="tabs scrolltabs">${cats.map(c => `<button class="chip ${buildCat === c ? 'on' : ''}" data-bcat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-  <div class="items">${CATALOG.filter(t => PROPS[t].cat === buildCat).map(t => `<button class="item" data-place="${t}"><i aria-hidden="true">${propIcon(t)}</i><b>${esc(PROPS[t].name)}</b></button>`).join('')}</div>
-  ${S.studio ? '' : '<h4>Walls</h4>'}<div class="swatches" ${S.studio ? 'hidden' : ''}>${Object.keys(WALLS).filter(k => k !== 'glass').map(k => `<button class="sw ${S.wallc === k ? 'on' : ''}" data-wall="${k}" style="background:${WALLS[k]}" aria-label="${k} walls"></button>`).join('')}</div>
-  <h4>Floor</h4><div class="tabs">${['wood', 'darkwood', 'herring', 'tiles', 'terrazzo', 'mint', 'terracotta', 'carpet'].map(k => `<button class="chip ${S.floor === k ? 'on' : ''}" data-floor="${k}">${k}</button>`).join('')}</div>
-  <div class="row"><button class="btn" data-b="reset">Back to how it was</button><button class="btn love" data-b="close">Finished</button></div>`;
+  if (sel) {
+    head(propIcon(sel.t) + ' ' + PROPS[sel.t].name, 'Arrows move it. Or tap the floor where it should go.');
+    h = `<div class="pad4" role="group" aria-label="Move it"><button class="btn" data-mv="-1,0" aria-label="Move up and left">↖</button><button class="btn" data-mv="0,-1" aria-label="Move up and right">↗</button><button class="btn" data-mv="0,1" aria-label="Move down and left">↙</button><button class="btn" data-mv="1,0" aria-label="Move down and right">↘</button></div>
+    <div class="grid4"><button class="btn" data-b="turn">↻ Turn</button><button class="btn" data-b="color">🎨 Colour</button><button class="btn" data-b="remove">Put away</button><button class="btn love" data-b="done">Done</button></div>`;
+  } else if (buildView === 'add') {
+    head('Add something', 'Tap a piece to put it in the room.');
+    h = `<div class="tabs scrolltabs">${cats.map(c => `<button class="chip ${buildCat === c ? 'on' : ''}" data-bcat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    <div class="strip">${CATALOG.filter(t => PROPS[t].cat === buildCat).map(t => `<button class="item" data-place="${t}"><i aria-hidden="true">${propIcon(t)}</i><b>${esc(PROPS[t].name)}</b></button>`).join('')}</div>
+    <div class="row tight"><button class="btn" data-bv="main">← Back</button></div>`;
+  } else if (buildView === 'look') {
+    head('Walls and floor', S.name);
+    h = `${S.studio ? '' : `<div class="swatches">${Object.keys(WALLS).filter(k => k !== 'glass').map(k => `<button class="sw ${S.wallc === k ? 'on' : ''}" data-wall="${k}" style="background:${WALLS[k]}" aria-label="${k} walls"></button>`).join('')}</div>`}
+    <div class="tabs scrolltabs" style="margin-top:8px">${['wood', 'darkwood', 'herring', 'tiles', 'terrazzo', 'mint', 'terracotta', 'carpet'].map(k => `<button class="chip ${S.floor === k ? 'on' : ''}" data-floor="${k}">${k}</button>`).join('')}</div>
+    <div class="row tight"><button class="btn" data-bv="main">← Back</button><button class="btn" data-b="reset">Back to how it was</button></div>`;
+  } else {
+    head('Rearrange: ' + S.name, 'Tap a piece in the room, or pick it here.');
+    h = `<div class="pieces strip">${L.props.map((p, i) => `<button class="chip" data-piece="${i}">${propIcon(p.t)} ${esc(PROPS[p.t] ? PROPS[p.t].name : p.t)}</button>`).join('')}</div>
+    <div class="row tight"><button class="btn" data-bv="add">＋ Add</button><button class="btn" data-bv="look">Walls & floor</button><button class="btn love" data-b="close">Finished</button></div>`;
+  }
   body(h);
+  setTimeout(fitBuildCam, 30);
 };
 /* put a new piece on the first free spot near the middle of the room */
 function placeNew(t) {
@@ -471,8 +479,9 @@ $('dBody').addEventListener('click', async e => {
   else if (d.x === 'plate') { const r = RECIPES.find(x => x[0] === home.cook.rid); homeWrite({ cook: null, dishes: (home.dishes || 0) + 1, table: [...(home.table || []).slice(-3), { kind: 'dish', name: r[1], col: DISH_COL[r[2]] || '#C99A2E' }] }); addThing('made', r[1] + ', cooked together', 'dish' + Date.now(), 'Kitchen'); toast(r[1] + ' is on the table. Sit down and eat?'); }
   // build
   else if (d.x === 'gohome') goScene('home_living');
+  else if (d.bv) { buildView = d.bv; RENDER.build(); }
   else if (d.bcat) { buildCat = d.bcat; RENDER.build(); }
-  else if (d.place) { buildMode.placing = null; placeNew(d.place); }
+  else if (d.place) { buildMode.placing = null; buildView = 'main'; placeNew(d.place); }
   else if (d.piece !== undefined) { buildMode.sel = +d.piece; buildMode.moving = true; RENDER.build(); }
   else if (d.mv) { const [dx, dy] = d.mv.split(',').map(Number); nudge(dx, dy); }
   else if (d.wall) editLayout(L => { L.wallc = d.wall; });
