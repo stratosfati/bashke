@@ -372,7 +372,7 @@ function nudge(dx, dy) {
   if (!fits(S.props, p.t, p.x + dx, p.y + dy, p.r, buildMode.sel)) { toast('It can\u2019t go further that way'); return; }
   editLayout(L => { L.props[buildMode.sel].x += dx; L.props[buildMode.sel].y += dy; });
 }
-function editLayout(fn) { const id = me.scene; const cur = scene(id); const L = { props: cur.props.map(p => ({ ...p })), wallc: cur.wallc, floor: cur.floor }; fn(L); layouts[id] = L; saveLayout(id); rebuild(); RENDER.build(); }
+function editLayout(fn) { const id = me.scene; const cur = scene(id); const L = { v: 2, props: cur.props.map(p => ({ ...p })), wallc: cur.wallc, floor: cur.floor }; fn(L); layouts[id] = L; saveLayout(id); rebuild(); RENDER.build(); }
 function reserved(i, j) { for (const d of S.deco || []) if (d.to) { const di = d.wall === 'L' ? 0 : Math.floor(d.at), dj = d.wall === 'L' ? Math.floor(d.at) : 0; if (i === di && j === dj) return true; } return false; }
 function fits(props, t, x, y, r, ignore) {
   const P = PROPS[t], [w, d] = r ? [P.d, P.w] : [P.w, P.d];
