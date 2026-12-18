@@ -39,11 +39,12 @@ function applyLook() { RS = look === 'riso' ? 2 : 1; if (cv.width !== LW * RS ||
 const phoneUI = matchMedia('(max-width: 979px)');
 function fitScreen() {
   const scr = document.querySelector('.screen');
-  if (phoneUI.matches && scr) {
+  const isPhone = document.documentElement.classList.contains('phone') || phoneUI.matches;
+  if (isPhone && scr) {
     const w = scr.clientWidth || 360, h = scr.clientHeight || 480;
     LW = w > 620 ? 420 : 320; LH = Math.round(Math.min(Math.max(LW * h / w, 200), 900));
   } else { LW = 320; LH = 240; }
-  document.body.classList.toggle('phone', phoneUI.matches);
+  document.body.classList.toggle('phone', isPhone);
   const tools = document.querySelector('.tools'); if (tools) document.documentElement.style.setProperty('--toolsH', tools.offsetHeight + 'px');
   applyLook(); if (typeof uiDirty !== 'undefined') uiDirty = true;
 }

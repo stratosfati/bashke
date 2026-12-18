@@ -3,6 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* phone or not: real screen size + touch, so it works even with "Desktop site" or display zoom */
+(function () { try {
+  const sw = Math.min(screen.width, screen.height), coarse = matchMedia('(pointer: coarse)').matches;
+  const phone = innerWidth < 980 || (coarse && sw < 820) || /Android.+Mobile|iPhone|iPod/i.test(navigator.userAgent);
+  document.documentElement.classList.toggle('phone', phone);
+  if (phone && innerWidth > sw * 1.25) { const z = (innerWidth / sw).toFixed(3); document.documentElement.style.zoom = z; document.documentElement.style.setProperty('--z', z); document.documentElement.classList.add('zoomed'); }
+} catch (e) {} })();
+</script>
+
 <title>Bashkë</title>
 <meta name="description" content="A small two-player pixel world for Rinea and Jeta.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -48,7 +58,7 @@ body.riso .dot.on{background:#6E9E63;box-shadow:none}
 <body>
 <style>
 .wrap{max-width:1240px;margin:0 auto;padding:12px 10px 28px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:980px){.wrap{grid-template-columns:minmax(0,780px) minmax(0,1fr);align-items:start}.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+@media(min-width:980px){html:not(.phone) .wrap{grid-template-columns:minmax(0,780px) minmax(0,1fr);align-items:start}html:not(.phone) .side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
 header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:2px 4px 10px}
 h1{font:700 30px/1.05 Silkscreen,monospace;margin:0}h1 span{color:var(--red)}
 .wx{font-size:14px;opacity:.75}
@@ -81,7 +91,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </style>
 <div class="wrap">
 <main>
-  <header><h1>Bash<span>kë</span></h1><span class="wx" id="wx"></span><span class="ver">v20</span></header>
+  <header><h1>Bash<span>kë</span></h1><span class="wx" id="wx"></span><span class="ver">v21</span></header>
   <div class="case">
     <div class="screen">
       <canvas id="cv" width="320" height="240" aria-label="Game world: tap to walk, tap people, furniture and shelves to use them"></canvas><div class="labels" id="labels" aria-hidden="true"></div>
@@ -296,34 +306,34 @@ header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
 .ver{margin-left:auto;font:600 13px Jost,system-ui,sans-serif;opacity:.55}
 .basketbar{flex-wrap:nowrap}
 /* ===== phone: the game fills the screen, menu buttons sit at the bottom ===== */
-@media (max-width:979px){
-  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-  .wrap{padding:0;gap:0;height:100dvh;display:flex;flex-direction:column;max-width:none}
-  main{flex:1;display:flex;flex-direction:column;min-height:0}
-  header{padding:calc(6px + env(safe-area-inset-top)) 12px 6px;gap:2px 12px}
-  h1{font-size:22px}
-  .case{position:relative;flex:1;display:flex;flex-direction:column;min-height:0;border-radius:0;padding:0;box-shadow:none;background:var(--case)}
-  .screen{flex:1;min-height:0;border:0;border-radius:0}
-  .screen canvas{position:absolute;inset:0;width:100%;height:100%}
-  .status{position:absolute;left:10px;right:10px;top:calc(var(--placeH,40px) + 14px);pointer-events:none;padding:0;min-height:0;z-index:2}
-  .status span#status{background:rgba(13,18,48,.72);color:#fff;padding:5px 12px;border-radius:999px;font-size:calc(var(--ui)*.82)}
-  .status .dot{display:none}
-  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--toolsH,70px) + 70px);z-index:7;max-width:92vw;text-align:center;pointer-events:none;background:rgba(13,18,48,.9);color:#FFE3A6;border-radius:16px;padding:10px 16px;min-height:0;box-shadow:0 6px 18px #0006}
-  .toast:empty{display:none}
-  .tools{margin:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:6px;background:#141a3a;border-top:2px solid #2C4596}
-  .hint{display:none}
-  .side{position:fixed;left:0;right:0;bottom:var(--toolsH,72px);max-height:min(74dvh,calc(100dvh - var(--toolsH,72px) - 60px));overflow:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;border-width:3px 0 0;z-index:6;box-shadow:0 -10px 30px #0007;padding:14px 18px 22px}
-  .side .dhead{position:sticky;top:-14px;background:var(--paper);z-index:3;margin:-14px -18px 6px;padding:14px 18px 8px;border-bottom:1px solid var(--line)}
-  .basketbar{margin:16px -18px -22px}
-  .quick{bottom:12px}
-  .bubble{max-width:min(80%,340px)}
-}
+html.phone,html.phone body{height:100%;overflow:hidden;overscroll-behavior:none}
+html.phone .wrap{padding:0;gap:0;height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:none}
+html.phone main{flex:1;display:flex;flex-direction:column;min-height:0}
+html.phone header{padding:calc(6px + env(safe-area-inset-top)) 12px 6px;gap:2px 12px}
+html.phone h1{font-size:22px}
+html.phone .case{position:relative;flex:1;display:flex;flex-direction:column;min-height:0;border-radius:0;padding:0;box-shadow:none;background:var(--case)}
+html.phone .screen{flex:1;min-height:0;border:0;border-radius:0}
+html.phone .screen canvas{position:absolute;inset:0;width:100%;height:100%}
+html.phone .status{position:absolute;left:10px;right:10px;top:calc(var(--placeH,40px) + 14px);pointer-events:none;padding:0;min-height:0;z-index:2}
+html.phone .status span#status{background:rgba(13,18,48,.72);color:#fff;padding:5px 12px;border-radius:999px;font-size:calc(var(--ui)*.82)}
+html.phone .status .dot{display:none}
+html.phone .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--toolsH,70px) + 70px);z-index:7;max-width:92vw;text-align:center;pointer-events:none;background:rgba(13,18,48,.9);color:#FFE3A6;border-radius:16px;padding:10px 16px;min-height:0;box-shadow:0 6px 18px #0006}
+html.phone .toast:empty{display:none}
+html.phone .tools{margin:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:6px;background:#141a3a;border-top:2px solid #2C4596}
+html.phone .hint{display:none}
+html.phone .side{position:fixed;left:0;right:0;bottom:var(--toolsH,72px);max-height:70vh;max-height:min(74dvh,calc(100dvh - var(--toolsH,72px) - 60px));overflow:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;border-width:3px 0 0;z-index:6;box-shadow:0 -10px 30px #0007;padding:14px 18px 22px}
+html.phone .side .dhead{position:sticky;top:-14px;background:var(--paper);z-index:3;margin:-14px -18px 6px;padding:14px 18px 8px;border-bottom:1px solid var(--line)}
+html.phone .basketbar{margin:16px -18px -22px}
+html.phone .quick{bottom:12px}
+html.phone .bubble{max-width:min(80%,340px)}
+html.zoomed .wrap{height:calc(100dvh / var(--z))}
+html.zoomed .side{max-height:calc(70dvh / var(--z))}
 
 @media (min-width:980px){
-  .wrap{max-width:1700px;grid-template-columns:minmax(0,1fr) minmax(380px,460px);padding:12px 18px 24px}
-  .screen{width:min(100%,calc((100vh - 230px) * 4 / 3));margin:0 auto}
-  .status,.toast{width:min(100%,calc((100vh - 230px) * 4 / 3));margin-left:auto;margin-right:auto}
-  .tools{max-width:min(100%,calc((100vh - 230px) * 4 / 3));margin-left:auto;margin-right:auto}
+  html:not(.phone) .wrap{max-width:1700px;grid-template-columns:minmax(0,1fr) minmax(380px,460px);padding:12px 18px 24px}
+  html:not(.phone) .screen{width:min(100%,calc((100vh - 230px) * 4 / 3));margin:0 auto}
+  html:not(.phone) .status,html:not(.phone) .toast{width:min(100%,calc((100vh - 230px) * 4 / 3));margin-left:auto;margin-right:auto}
+  html:not(.phone) .tools{max-width:min(100%,calc((100vh - 230px) * 4 / 3));margin-left:auto;margin-right:auto}
 }
 body.riso.phone .status span#status{background:#FBF7EC;color:#231F1C;border:1.5px solid #231F1C}
 .basketbar .btn{min-height:48px;padding:8px 12px;white-space:nowrap}.basketbar b{flex:1;min-width:0}
@@ -331,25 +341,25 @@ body.riso.phone .status span#status{background:#FBF7EC;color:#231F1C;border:1.5p
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="config.js?v=20"></script>
-<script src="net.js?v=20"></script>
-<script src="sprites.js?v=20"></script>
-<script src="iso.js?v=20"></script>
-<script src="books.js?v=20"></script>
-<script src="food.js?v=20"></script>
-<script src="icons.js?v=20"></script>
-<script src="people.js?v=20"></script>
-<script src="talk.js?v=20"></script>
-<script src="world.js?v=20"></script>
-<script src="props.js?v=20"></script>
-<script src="app.js?v=20"></script>
-<script src="riso.js?v=20"></script>
-<script src="engine.js?v=20"></script>
-<script src="panels.js?v=20"></script>
-<script src="games.js?v=20"></script>
-<script src="music.js?v=20"></script>
+<script src="config.js?v=21"></script>
+<script src="net.js?v=21"></script>
+<script src="sprites.js?v=21"></script>
+<script src="iso.js?v=21"></script>
+<script src="books.js?v=21"></script>
+<script src="food.js?v=21"></script>
+<script src="icons.js?v=21"></script>
+<script src="people.js?v=21"></script>
+<script src="talk.js?v=21"></script>
+<script src="world.js?v=21"></script>
+<script src="props.js?v=21"></script>
+<script src="app.js?v=21"></script>
+<script src="riso.js?v=21"></script>
+<script src="engine.js?v=21"></script>
+<script src="panels.js?v=21"></script>
+<script src="games.js?v=21"></script>
+<script src="music.js?v=21"></script>
 <script>
-const BASHKE_VERSION = 20;
+const BASHKE_VERSION = 21;
 (function () {
   try { const ts = localStorage.getItem('bashke_ts'); if (ts && ts !== 'm') document.body.classList.add('ts-' + ts); } catch (e) {}
   const el = document.getElementById('worldNote');
