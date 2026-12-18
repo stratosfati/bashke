@@ -1,9 +1,9 @@
-/* Paste your Firebase web settings here (Firebase console → Project settings → Your apps → Web app → "SDK setup and configuration" → Config).
-   These settings are not secret: they only say WHERE your database is. Your private room key in the link is what keeps your world yours. */
+/* Firebase settings for Bashkë. These are not secret: they only say WHERE the database is.
+   Your private room key in the link (#k=...) is what keeps your world yours. */
 const FIREBASE_CONFIG = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE.firebaseapp.com",
-  databaseURL: "https://PASTE-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "PASTE",
-  appId: "PASTE",
+  apiKey: "AIzaSyDrRN55tokdJ_h7ElslG_g0ajib059x_UA",
+  authDomain: "bashke-e2e97.firebaseapp.com",
+  databaseURL: "https://bashke-e2e97-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "bashke-e2e97",
+  appId: "1:1030578315519:web:4474837b080b9495ac2cca",
 };
