@@ -81,7 +81,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </style>
 <div class="wrap">
 <main>
-  <header><h1>Bash<span>kë</span></h1><span class="wx" id="wx"></span></header>
+  <header><h1>Bash<span>kë</span></h1><span class="wx" id="wx"></span><span class="ver">v19</span></header>
   <div class="case">
     <div class="screen">
       <canvas id="cv" width="320" height="240" aria-label="Game world: tap to walk, tap people, furniture and shelves to use them"></canvas><div class="labels" id="labels" aria-hidden="true"></div>
@@ -293,6 +293,7 @@ header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
 .card2,.card2 .btn,.card2 input,.who button{font-family:Jost,system-ui,sans-serif}.card2 .btn{font-size:19px;min-height:54px}.who button{font-size:19px;font-weight:600}.card2 label{font-size:17px}
 .worldnote{font-size:16px}.worldnote input{width:100%;margin-top:8px;font:17px Jost,system-ui,sans-serif;padding:12px;border-radius:12px;border:2px solid #d8ccb7;background:#fff;color:#22213a}.linkbtn{background:none;border:0;color:#2C4596;text-decoration:underline;font:15px Jost,sans-serif;margin-top:10px;min-height:44px}
 .ytbar{font:500 15px Jost,system-ui,sans-serif}
+.ver{margin-left:auto;font:600 13px Jost,system-ui,sans-serif;opacity:.55}
 .basketbar{flex-wrap:nowrap}
 /* ===== phone: the game fills the screen, menu buttons sit at the bottom ===== */
 @media (max-width:979px){
@@ -330,23 +331,23 @@ body.riso.phone .status span#status{background:#FBF7EC;color:#231F1C;border:1.5p
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="config.js"></script>
-<script src="net.js"></script>
-<script src="sprites.js"></script>
-<script src="iso.js"></script>
-<script src="books.js"></script>
-<script src="food.js"></script>
-<script src="icons.js"></script>
-<script src="people.js"></script>
-<script src="talk.js"></script>
-<script src="world.js"></script>
-<script src="props.js"></script>
-<script src="app.js"></script>
-<script src="riso.js"></script>
-<script src="engine.js"></script>
-<script src="panels.js"></script>
-<script src="games.js"></script>
-<script src="music.js"></script>
+<script src="config.js?v=19"></script>
+<script src="net.js?v=19"></script>
+<script src="sprites.js?v=19"></script>
+<script src="iso.js?v=19"></script>
+<script src="books.js?v=19"></script>
+<script src="food.js?v=19"></script>
+<script src="icons.js?v=19"></script>
+<script src="people.js?v=19"></script>
+<script src="talk.js?v=19"></script>
+<script src="world.js?v=19"></script>
+<script src="props.js?v=19"></script>
+<script src="app.js?v=19"></script>
+<script src="riso.js?v=19"></script>
+<script src="engine.js?v=19"></script>
+<script src="panels.js?v=19"></script>
+<script src="games.js?v=19"></script>
+<script src="music.js?v=19"></script>
 <script>
 (function () {
   try { const ts = localStorage.getItem('bashke_ts'); if (ts && ts !== 'm') document.body.classList.add('ts-' + ts); } catch (e) {}

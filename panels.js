@@ -173,6 +173,7 @@ RENDER.me = () => {
   <h4>Look</h4><div class="tabs"><button class="chip ${look === 'riso' ? 'on' : ''}" data-look="riso">Drawn comic</button><button class="chip ${look === 'pixel' ? 'on' : ''}" data-look="pixel">Pixel</button></div>
   <h4>Weather</h4><p class="small">${weather ? 'Real weather from ' + when(weather.at) + '. It updates while you play.' : 'The game shows the real weather in Paris, Münster and Prishtina.'}</p><div class="row"><button class="btn" data-x="wx">Check the weather now</button></div>
   <h4>Playing together</h4><p class="small">${NET.ok ? 'Only someone with your private link can come into your world. To give it to ' + esc(otherName()) + ', copy the link below and send it to her privately. She opens it once, then adds it to her home screen. Never post it anywhere public.' : 'Right now you are playing on this device only.'}</p>${NET.ok ? '<div class="row"><button class="btn love" data-x="copylink">Copy our private link</button></div>' : ''}<p class="small"></p>
+  <h4>Version</h4><p class="small">Bashkë version 19. Updates arrive on their own when you open the app.</p>
   <h4>House rules</h4><p class="small">This is a kind place. The people in the city are written to be warm and respectful to everyone, and never hateful.</p>`);
   fillInstall();
 };
