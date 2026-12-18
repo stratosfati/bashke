@@ -116,7 +116,7 @@ function drawSprite(who, frame, sx, sy, isMe, t) {
   if (isMe) { const ay = top - 4 + Math.round(Math.sin(t * 4)); R(sx - 2, ay, 5, 1, COL[who]); R(sx - 1, ay + 1, 3, 1, COL[who]); R(sx, ay + 2, 1, 1, COL[who]); }
 }
 let LABELS = [];
-function nameTag(text, sx, sy, bg = 'rgba(13,18,48,.6)', fg = '#fff', screen = false) { const k = screen ? 1 : cam.z; LABELS.push({ text, x: sx * k, y: sy * k, bg, fg }); }
+function nameTag(text, sx, sy, bg = 'rgba(13,18,48,.6)', fg = '#fff', screen = false, go = '') { const k = screen ? 1 : cam.z; LABELS.push({ text, x: sx * k, y: sy * k, bg, fg, go }); }
 /* name tags are real text on top of the game, so they stay sharp and readable at any size */
 const labelPool = [];
 function flushLabels() {
@@ -127,6 +127,7 @@ function flushLabels() {
     if (el.textContent !== L.text) el.textContent = L.text;
     const place = L.bg === 'say' ? 'say' : L.bg.includes('197,31,47') ? 'go' : L.bg === 'rgba(0,0,0,0)' ? 'clear' : L.bg.includes('90,50,20') ? 'npc' : 'tag';
     if (el.dataset.k !== place) { el.dataset.k = place; }
+    if ((el.dataset.go || '') !== (L.go || '')) { el.dataset.go = L.go || ''; el.style.pointerEvents = L.go ? 'auto' : 'none'; el.setAttribute('role', L.go ? 'button' : 'presentation'); }
     el.hidden = false;
   });
   for (let i = LABELS.length; i < labelPool.length; i++) labelPool[i].hidden = true;
@@ -222,8 +223,8 @@ function draw(t) {
   // couple extras
   if (couple === 'kiss') { const mid = (ents[0].sx + ents[1].sx) / 2, top = Math.min(ents[0].sy, ents[1].sy) - 52; heart(mid - 3, top - Math.round(((t - anim.t0) * 6) % 8)); }
   list.forEach(d => d.late && d.late());
-  if (typeof lightOn === 'function' && viewScene === me.scene && sc.editable && !lightOn()) { cx.save(); cx.setTransform(RS, 0, 0, RS, 0, 0); cx.fillStyle = 'rgba(8,10,36,.55)'; cx.fillRect(0, 0, LW, LH); cx.restore(); }
-  if (typeof myNewPostits === 'function' && viewScene === me.scene && me.who && myNewPostits().length) for (const p of sc.props) if (p.t === 'desk' && sc.editable) { const [sx, sy] = iso(p.x + 1, p.y + .5, 30); nameTag('📝 a note for you', sx, sy - 6, 'rgba(47,94,70,.92)', '#fff'); }
+  if (typeof lightOn === 'function' && viewScene === me.scene && sc.city === 'home' && !lightOn()) { cx.save(); cx.setTransform(RS, 0, 0, RS, 0, 0); cx.fillStyle = 'rgba(8,10,36,.55)'; cx.fillRect(0, 0, LW, LH); cx.restore(); }
+  if (typeof myNewPostits === 'function' && viewScene === me.scene && me.who && myNewPostits().length) for (const p of sc.props) if (p.t === 'desk' && sc.city === 'home') { const [sx, sy] = iso(p.x + 1, p.y + .5, 30); nameTag('📝 a note for you', sx, sy - 6, 'rgba(47,94,70,.92)', '#fff'); }
   if (typeof choreSigns === 'function') choreSigns();
   // name tags for the two of you
   if (ents.length) {
@@ -235,7 +236,7 @@ function draw(t) {
   }
   // maps: labels and where the other one is
   if (sc.kind === 'map') {
-    for (const h of hits) if (h.kind === 'prop' && h.p.label) nameTag(h.p.label, (h.box[0] + h.box[2]) / 2, h.box[1] - 12 / cam.z, h.p.go ? 'rgba(197,31,47,.9)' : 'rgba(13,18,48,.6)');
+    for (const h of hits) if (h.kind === 'prop' && h.p.label) nameTag(h.p.label, (h.box[0] + h.box[2]) / 2, h.box[1] - 12 / cam.z, h.p.go ? 'rgba(197,31,47,.9)' : 'rgba(13,18,48,.6)', '#fff', false, h.p.go || '');
     const p = partner();
     if (p && p.real) { const target = sc.props.find(q => q.go && (q.go === p.scene || CITY_MAP[cityOf(p.scene)] === q.go || (cityOf(p.scene) === 'home' && q.go === 'home_living') || (q.go === 'shop_front' && ['shop_back', 'shop_up'].includes(p.scene)))); if (target) { const [sx, sy] = iso(target.x + 1, target.y + 1, 70); heart(sx - 3, sy + Math.sin(t * 3) * 2); nameTag(pName(p), sx, sy - 12); } }
   }
@@ -295,7 +296,7 @@ cv.addEventListener('pointerdown', e => {
       const P = PROPS[h.p.t];
       if (h.p.t === 'stall' && me.scene === 'market') { openMarket(h.p.bakery ? 'bakery' : 'fruitveg'); return; }
       if (h.p.t === 'fridge' && me.scene === 'market') { openMarket('dairy'); return; }
-      if (h.p.t === 'desk' && S.editable && viewScene === me.scene && typeof postitsHere === 'function') { openDrawer('postit'); return; }
+      if (h.p.t === 'desk' && S.city === 'home' && viewScene === me.scene && typeof postitsHere === 'function') { openDrawer('postit'); return; }
       { const ch = typeof choreForProp === 'function' && viewScene === me.scene ? choreForProp(h.p.t) : null; if (ch) { doChore(ch.id); return; } }
       if (P.act) { propAct(P.act, h.p); return; }
       if (P.sit) { standUp(); me.leftSeat = false; const [w, d] = dims(h.p); const spots = P.sit.map(([a, b]) => ({ x: h.p.x + (h.p.r ? b : a), y: h.p.y + (h.p.r ? a : b), z: P.seatZ })); const [gx, gy] = screenToGrid(x, y); spots.sort((a, b) => Math.hypot(a.x - gx, a.y - gy) - Math.hypot(b.x - gx, b.y - gy)); me.pendingSeat = spots[0]; walkTo(me, ...seatApproach(spots[0])); return; }
@@ -376,3 +377,9 @@ function loop(now) {
   try { update(dt, t); draw(t); } catch (e) { if (!errShown) { errShown = true; console.error(e); toast('Something hiccupped, but the game keeps going.'); } }
   requestAnimationFrame(loop);
 }
+
+/* the red place names on the maps can be tapped too, not only the buildings */
+$('labels').addEventListener('click', ev => {
+  const el = ev.target.closest('.lab'); if (!el || !el.dataset.go || !me.who) return; ev.stopPropagation();
+  const g = el.dataset.go; if (!SC[g]) return; if (SC[g].kind === 'map') { viewScene = g; uiDirty = true; } else goScene(g);
+});

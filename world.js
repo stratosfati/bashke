@@ -62,20 +62,20 @@ SC.aasee = { name: 'Aasee lake', city: 'munster', kind: 'out', w: 10, h: 8, floo
 SC.prinzipal = { name: 'Prinzipalmarkt', city: 'munster', kind: 'out', w: 10, h: 7, floor: 'cobble', spawn: [5, 5],
   props: [P('arcade', 0, 0), P('arcade', 3, 0), P('arcade', 6, 0), P('bikes', 1, 3), P('bikes', 7, 3), P('lamppost', 4, 3), P('stall', 4, 5, { c: '#C51F2F' }), P('bench', 8, 5)],
   acts: [['stroll', 'Walk under the arcades'], ['market', 'Farmers market finds']] };
-SC.ulb = { name: 'Jeta\u2019s PhD corner', city: 'munster', kind: 'room', w: 7, h: 6, floor: 'carpet', wallc: 'white', spawn: [3, 4],
+SC.ulb = { name: 'Jeta\u2019s PhD corner', city: 'munster', kind: 'room', editable: true, w: 7, h: 6, floor: 'carpet', wallc: 'white', spawn: [3, 4],
   deco: [{ kind: 'window', wall: 'R', at: 1, span: 2, view: 'garden' }, { kind: 'shelves', wall: 'L', at: 1, span: 5, room: 1 }, { kind: 'board', wall: 'R', at: 4.2 }],
   props: [P('desk', 2, 2), P('desk', 4, 2), P('chair', 3, 1), P('chair', 4, 1), P('lamp', 6, 0), P('plant', 6, 5), P('bookshelf', 6, 2)],
-  acts: [['study', 'Study side by side'], ['notes', 'Write in the notebook']] };
+  acts: [['study', 'Study side by side'], ['notes', 'Write in the notebook'], ['build', 'Rearrange the corner']] };
 
 /* ----- PRISHTINA ----- */
-SC.nea = { name: 'NEA Tattoo Studio', city: 'prishtina', kind: 'room', w: 7, h: 6, floor: 'terrazzo', wallc: 'studio', studio: true, warm: true, spawn: [3, 4],
+SC.nea = { name: 'NEA Tattoo Studio', city: 'prishtina', kind: 'room', w: 7, h: 6, floor: 'terrazzo', wallc: 'studio', studio: true, warm: true, editable: true, spawn: [3, 4],
   deco: [{ kind: 'window', wall: 'L', at: .6, span: 2, view: 'street', z0: 30, z1: 56 }, { kind: 'door', wall: 'L', at: 4, to: 'boulevard', label: 'Out to the boulevard' },
     { kind: 'flash', wall: 'R', at: 1.9, n: 6 }, { kind: 'mirror', wall: 'R', at: 1.1 }, { kind: 'flash', wall: 'R', at: 3.4, n: 3 },
     { kind: 'ledge', wall: 'R', items: [[.4, 'plant'], [2.6, 'guitar'], [4.4, 'plant']] }, { kind: 'ledge', wall: 'L', items: [[3.2, 'plant']] }],
   props: [P('inkdesk', 0, 0), P('metalrack', 6, 0), P('ringlight', 5, 0), P('tattoobed', 4, 1, { r: 1 }), P('stool', 3, 2), P('kilim', 1, 3, { c: '#B7283A' }),
     P('armchair', 1, 4, { c: '#B07A52' }), P('armchair', 2, 4, { c: '#B07A52' }), P('plant', 6, 5), P('monstera', 0, 5),
     P('pendant', 1, 1), P('pendant', 3, 1), P('pendant', 5, 3)],
-  acts: [['tattoo', 'Give a tattoo'], ['draw', 'Draw new flash'], ['wait', 'Sit in the armchairs'], ['music', 'Put on a record'], ['light', 'Lights on or off']] };
+  acts: [['tattoo', 'Give a tattoo'], ['draw', 'Draw new flash'], ['wait', 'Sit in the armchairs'], ['music', 'Put on a record'], ['light', 'Lights on or off'], ['build', 'Rearrange the studio']] };
 
 SC.prlib = { name: 'National Library', city: 'prishtina', kind: 'out', w: 10, h: 8, floor: 'stone', spawn: [5, 6],
   props: [P('library', 3, 0), P('tree', 0, 1), P('tree', 9, 2), P('bench', 1, 5), P('bench', 7, 5), P('lamppost', 2, 3), P('lamppost', 7, 3), P('flowers', 0, 4)],
@@ -95,7 +95,10 @@ SC.paris_map = { name: 'Paris', city: 'paris', kind: 'map', w: 12, h: 10, floor:
 SC.munster_map = { name: 'Münster', city: 'munster', kind: 'map', w: 12, h: 10, floor: 'map', water: [[0, 6, 5, 4]],
   props: [P('arcade', 4, 1, { go: 'prinzipal', label: 'Prinzipalmarkt' }), P('supermarket', 9, 1, { go: 'market', label: 'Supermarket' }), P('sculptureballs', 2, 3, { go: 'aasee', label: 'Aasee lake' }), P('castle', 7, 6, { go: 'ulb', label: 'Jeta\u2019s PhD corner' }), P('station', 0, 0, { go: 'world', label: 'World map' }), P('bikes', 5, 4), P('tree', 11, 5), P('tree', 11, 8), P('tree', 6, 9)] };
 SC.prishtina_map = { name: 'Prishtina', city: 'prishtina', kind: 'map', w: 12, h: 10, floor: 'map',
-  props: [P('library', 2, 1, { go: 'prlib', label: 'National Library' }), P('cafeb', 7, 1, { go: 'boulevard', label: 'Mother Teresa Boulevard', c: '#2C4596' }), P('tree', 7, 6, { go: 'germia', label: 'Germia Park', c: '#2F6B3C' }), P('tree', 8, 7, { c: '#2F6B3C' }), P('tree', 9, 6, { c: '#2F6B3C' }), P('newborn', 3, 6, { label: 'NEWBORN' }), P('station', 0, 7, { go: 'world', label: 'World map' }), P('building', 10, 1, { h: 48, c: '#B9C9AE', go: 'nea', label: 'NEA Tattoo Studio' }), P('building', 10, 4, { h: 36, c: '#D9CDB8' })] };
+  props: [P('library', 2, 0, { go: 'prlib', label: 'National Library' }), P('station', 7, 0, { go: 'world', label: 'World map' }),
+    P('building', 0, 4, { h: 40, c: '#B9C9AE', go: 'nea', label: 'NEA Tattoo Studio' }), P('newborn', 5, 4, { label: 'NEWBORN' }),
+    P('cafeb', 10, 5, { go: 'boulevard', label: 'Mother Teresa Boulevard', c: '#2C4596' }), P('building', 10, 8, { h: 30, c: '#D9CDB8' }),
+    P('tree', 6, 8, { go: 'germia', label: 'Germia Park', c: '#2F6B3C' }), P('tree', 5, 9, { c: '#2F6B3C' }), P('tree', 7, 9, { c: '#2F6B3C' })] };
 
 const CITY_MAP = { home: 'world', paris: 'paris_map', munster: 'munster_map', prishtina: 'prishtina_map', world: 'world' };
 const CITY_NAME = { home: 'Home', paris: 'Paris', munster: 'Münster', prishtina: 'Prishtina', world: 'The map' };

@@ -339,7 +339,7 @@ addEventListener('resize', () => setTimeout(fitBuildCam, 60));
 const PROP_ICON = { couch: '🛋️', armchair: '💺', chair: '🪑', table: '🍽️', coffeetable: '☕', desk: '🖥️', bed: '🛏️', bookshelf: '📚', lowshelf: '📚', lamp: '💡', plant: '🪴', monstera: '🌿', piano: '🎹', recordplayer: '🎶', gametable: '♟️', tv: '🎬', candles: '🕯️', cat: '🐈', rug: '🟠', kilim: '🟥', fridge: '🧊', counter: '🟫', stove: '🍳', coffeemaker: '☕', sink: '🚰', cupboard: '🍵', bathtub: '🛁', basin: '🚿', towel: '🧺', mailbox: '📮', window: '🪟', tree: '🌳' };
 const propIcon = t => PROP_ICON[t] || '📦';
 RENDER.build = () => {
-  if (!S.editable) { head('Rearrange', 'You can rearrange the rooms of your home.'); body('<div class="row"><button class="btn go" data-x="gohome">Go home</button></div>'); return; }
+  if (!S.editable) { head('Rearrange', 'You can rearrange the rooms of your home, the tattoo studio and the PhD corner.'); body('<div class="row"><button class="btn go" data-x="gohome">Go home</button></div>'); return; }
   buildMode = buildMode || { sel: -1, placing: null, moving: false };
   const L = S, cats = [...new Set(CATALOG.map(t => PROPS[t].cat))];
   const sel = buildMode.sel >= 0 ? L.props[buildMode.sel] : null;
@@ -354,8 +354,8 @@ RENDER.build = () => {
   else h += `<h4>In this room</h4><div class="pieces">${L.props.map((p, i) => `<button class="chip" data-piece="${i}">${propIcon(p.t)} ${esc(PROPS[p.t] ? PROPS[p.t].name : p.t)}</button>`).join('')}</div>`;
   h += `<h4>Add something</h4><div class="tabs scrolltabs">${cats.map(c => `<button class="chip ${buildCat === c ? 'on' : ''}" data-bcat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
   <div class="items">${CATALOG.filter(t => PROPS[t].cat === buildCat).map(t => `<button class="item" data-place="${t}"><i aria-hidden="true">${propIcon(t)}</i><b>${esc(PROPS[t].name)}</b></button>`).join('')}</div>
-  <h4>Walls</h4><div class="swatches">${Object.keys(WALLS).filter(k => k !== 'glass').map(k => `<button class="sw ${S.wallc === k ? 'on' : ''}" data-wall="${k}" style="background:${WALLS[k]}" aria-label="${k} walls"></button>`).join('')}</div>
-  <h4>Floor</h4><div class="tabs">${['wood', 'darkwood', 'herring', 'tiles', 'mint', 'terracotta', 'carpet'].map(k => `<button class="chip ${S.floor === k ? 'on' : ''}" data-floor="${k}">${k}</button>`).join('')}</div>
+  ${S.studio ? '' : '<h4>Walls</h4>'}<div class="swatches" ${S.studio ? 'hidden' : ''}>${Object.keys(WALLS).filter(k => k !== 'glass').map(k => `<button class="sw ${S.wallc === k ? 'on' : ''}" data-wall="${k}" style="background:${WALLS[k]}" aria-label="${k} walls"></button>`).join('')}</div>
+  <h4>Floor</h4><div class="tabs">${['wood', 'darkwood', 'herring', 'tiles', 'terrazzo', 'mint', 'terracotta', 'carpet'].map(k => `<button class="chip ${S.floor === k ? 'on' : ''}" data-floor="${k}">${k}</button>`).join('')}</div>
   <div class="row"><button class="btn" data-b="reset">Back to how it was</button><button class="btn love" data-b="close">Finished</button></div>`;
   body(h);
 };

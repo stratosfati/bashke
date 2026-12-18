@@ -25,7 +25,7 @@ function setCam(sc, focus) {
   const inset = typeof camInset === 'number' ? camInset : 0, LHe = LH * (1 - inset);
   const fit = Math.min(LW * .97 / dw, LHe * .97 / (dh + top + bottom), 2.4);
   const tall = LH > LW * 1.05, follow = tall && sc.kind !== 'map' && focus && typeof camMode !== 'undefined' && camMode === 'close';
-  cam.z = follow ? Math.min(Math.max(fit * 1.45, fit), 2.7) : tall && sc.kind === 'map' ? Math.min(fit * 1.25, LH * .97 / (dh + top + bottom)) : fit;
+  cam.z = follow ? Math.min(Math.max(fit * 1.45, fit), 2.7) : fit;
   cam.VW = LW / cam.z; cam.VH = LH / cam.z;
   const fitOx = cam.VW / 2 - (sc.w - sc.h) * TW / 4, fitOy = (LHe / cam.z - (dh + top + bottom)) / 2 + top;
   if (!follow) { cam.ox = Math.round(fitOx * cam.z) / cam.z; cam.oy = Math.round(fitOy * cam.z) / cam.z; camF.id = ''; return; }
