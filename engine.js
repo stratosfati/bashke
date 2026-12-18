@@ -195,6 +195,8 @@ function draw(t) {
     if (fx === 'dance' && both) { const s = Math.sin(t * 2.5) * 3; ents.forEach((e, i) => { e.sx += i ? -s : s; }); }
     ents.forEach((e, i) => {
       list.push({ key: e.c.pose === 'sit' ? seatDepth(sc, e.gx, e.gy) : e.gx + e.gy + .05, f: () => {
+        const bedP = typeof lyingOn === 'function' ? lyingOn(e.c, sc) : null;
+        if (bedP) { drawLying(e.c.who, e.sx, e.sy, e.isMe, t, bedP, fr[i]); return; }
         drawSprite(e.c.who, fr[i], e.sx, e.sy, e.isMe, t);
         if (e.c.pose === 'sit' && (fr[i] === 'sit' || fr[i] === 'sithappy')) seatFront(sc, e, t);
         if ((fx === 'read' || fx === 'readbook' || fx === 'couch' || fx === 'study') && e.c.pose === 'sit') { R(e.sx - 5, e.sy - 10, 10, 6, '#F7F2E6'); R(e.sx - 1, e.sy - 10, 1, 6, '#C9BFA8'); R(e.sx - 6, e.sy - 5, 12, 1, e.c.who === 'une' ? '#3D58B0' : '#B7283A'); }
@@ -208,6 +210,8 @@ function draw(t) {
   // couple extras
   if (couple === 'kiss') { const mid = (ents[0].sx + ents[1].sx) / 2, top = Math.min(ents[0].sy, ents[1].sy) - 52; heart(mid - 3, top - Math.round(((t - anim.t0) * 6) % 8)); }
   list.forEach(d => d.late && d.late());
+  if (typeof lightOn === 'function' && viewScene === me.scene && sc.editable && !lightOn()) { cx.save(); cx.setTransform(RS, 0, 0, RS, 0, 0); cx.fillStyle = 'rgba(8,10,36,.55)'; cx.fillRect(0, 0, LW, LH); cx.restore(); }
+  if (typeof myNewPostits === 'function' && viewScene === me.scene && me.who && myNewPostits().length) for (const p of sc.props) if (p.t === 'nightstand') { const [sx, sy] = iso(p.x + .5, p.y + .5, 30); nameTag('📝 a note for you', sx, sy - 6, 'rgba(47,94,70,.92)', '#fff'); }
   if (typeof choreSigns === 'function') choreSigns();
   // name tags for the two of you
   if (ents.length) {
@@ -258,7 +262,8 @@ function placeBubble() {
 
 /* ---------- input ---------- */
 function canvasPoint(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * LW / cam.z, (e.clientY - r.top) / r.height * LH / cam.z]; }
-function hitAt(x, y) { const inside = hits.filter(h => x >= h.box[0] && x <= h.box[2] && y >= h.box[1] && y <= h.box[3]); if (!inside.length) return null; inside.sort((a, b) => (b.z || 0) - (a.z || 0) || (b.key || 0) - (a.key || 0)); return inside; }
+function hitAt(x, y) { const inside = hits.filter(h => x >= h.box[0] && x <= h.box[2] && y >= h.box[1] && y <= h.box[3]); if (!inside.length) return null; const [gx, gy] = screenToGrid(x, y + 6), on = h => { if (h.kind !== 'prop') return 0; const [w, d] = dims(h.p); return gx >= h.p.x && gx < h.p.x + w && gy >= h.p.y && gy < h.p.y + d ? 1 : 0; }, area = h => (h.box[2] - h.box[0]) * (h.box[3] - h.box[1]);
+  inside.sort((a, b) => (b.z || 0) - (a.z || 0) || (a.kind === 'prop' && b.kind === 'prop' ? (on(b) - on(a)) || (area(a) - area(b)) : 0) || (b.key || 0) - (a.key || 0)); return inside; }
 cv.addEventListener('pointermove', e => { const [x, y] = canvasPoint(e); const h = hitAt(x, y); hover = h && h[0].kind === 'npc' ? h[0].n.id : null; cv.style.cursor = h && h.some(q => q.kind !== 'me' && q.kind !== 'partner' && !(q.kind === 'prop' && !PROPS[q.p.t].act && !q.p.go)) ? 'pointer' : 'default'; });
 cv.addEventListener('pointerdown', e => {
   if (!me.who) return;
@@ -289,6 +294,7 @@ function propAct(a, p) {
   if (a === 'fridge') openDrawer('fridge'); else if (a === 'stove') openDrawer(cooking() ? 'cook' : 'cookpick'); else if (a === 'coffee') openDrawer('coffee');
   else if (a === 'cupboard') openDrawer('cupboard'); else if (a === 'mail') openDrawer('mail'); else if (a === 'games') openDrawer('games');
   else if (a === 'piano') doAct('piano'); else if (a === 'music') openDrawer('music');
+  else if (a === 'light') toggleLight(); else if (a === 'postit') openDrawer('postit');
   else if (a === 'bath') setFx('bath'); else if (a === 'brush') setFx('brush');
 }
 const KEYDIR = { arrowup: [-1, -1], w: [-1, -1], arrowdown: [1, 1], s: [1, 1], arrowleft: [-1, 1], a: [-1, 1], arrowright: [1, -1], d: [1, -1] };

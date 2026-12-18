@@ -19,7 +19,7 @@
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#1E2650"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bashkë">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Silkscreen:wght@400;700&family=Lora:ital,wght@0,500;0,700;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Silkscreen:wght@400;700&family=Lora:ital,wght@0,500;0,700;1,500&family=Caveat:wght@500;600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#F3EBDD,#141a33);--ink:light-dark(#22213a,#F3EBDD);--case:#1E2650;--case2:#2C4596;--red:#C51F2F;--cream:#EEE6D4;--chip:light-dark(#fff8ec,#222b55);--line:light-dark(#d8ccb7,#36407a);--paper:light-dark(#FBF5E8,#1b2246)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -91,7 +91,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </style>
 <div class="wrap">
 <main>
-  <header><h1>Bash<span>kë</span></h1><span class="wx" id="wx"></span><span class="ver">v25</span></header>
+  <header><h1>Bash<span>kë</span></h1><span class="wx" id="wx"></span><span class="ver">v26</span></header>
   <div class="case">
     <div class="screen">
       <canvas id="cv" width="320" height="240" aria-label="Game world: tap to walk, tap people, furniture and shelves to use them"></canvas><div class="labels" id="labels" aria-hidden="true"></div>
@@ -347,6 +347,12 @@ html.zoomed body.building .side{max-height:calc(48dvh / var(--z))}
 .pad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:260px;margin:4px auto 10px}
 .pad .btn{min-height:58px;font-size:28px;line-height:1;padding:0}
 .pieces{display:flex;flex-wrap:wrap;gap:8px}
+.postits{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;margin:6px 0 4px}
+.postit{margin:0;padding:16px 14px 12px;min-height:130px;color:#2A2218;transform:rotate(var(--tilt,0deg));box-shadow:0 6px 12px #0003,inset 0 -10px 18px #0000000d;position:relative;display:flex;flex-direction:column}
+.postit::before{content:'';position:absolute;top:-8px;left:50%;width:54px;height:16px;transform:translateX(-50%) rotate(-2deg);background:rgba(255,255,255,.55);box-shadow:0 1px 2px #0002}
+.postit p{margin:0 0 10px;font:500 calc(var(--fs)*1.08)/1.35 'Caveat','Segoe Print','Bradley Hand','Comic Sans MS',cursive;white-space:pre-wrap;flex:1}
+.postit figcaption{font:500 13px Jost,sans-serif;opacity:.7}.postit .mini{margin-top:8px;align-self:flex-start;background:rgba(255,255,255,.6)}
+.postit.fresh{outline:3px solid #2F5E46;outline-offset:3px}
 .chores{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .chores li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:16px;border:2px solid var(--line);background:var(--chip)}
 .chores li.isdue{border-color:#C9A24A;background:light-dark(#FFF4D9,#2b2f55)}
@@ -369,27 +375,28 @@ body.riso.phone .status span#status{background:#FBF7EC;color:#231F1C;border:1.5p
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="config.js?v=25"></script>
-<script src="net.js?v=25"></script>
-<script src="sprites.js?v=25"></script>
-<script src="iso.js?v=25"></script>
-<script src="books.js?v=25"></script>
-<script src="food.js?v=25"></script>
-<script src="icons.js?v=25"></script>
-<script src="people.js?v=25"></script>
-<script src="talk.js?v=25"></script>
-<script src="world.js?v=25"></script>
-<script src="props.js?v=25"></script>
-<script src="app.js?v=25"></script>
-<script src="riso.js?v=25"></script>
-<script src="engine.js?v=25"></script>
-<script src="panels.js?v=25"></script>
-<script src="games.js?v=25"></script>
-<script src="talkus.js?v=25"></script>
-<script src="chores.js?v=25"></script>
-<script src="music.js?v=25"></script>
+<script src="config.js?v=26"></script>
+<script src="net.js?v=26"></script>
+<script src="sprites.js?v=26"></script>
+<script src="iso.js?v=26"></script>
+<script src="books.js?v=26"></script>
+<script src="food.js?v=26"></script>
+<script src="icons.js?v=26"></script>
+<script src="people.js?v=26"></script>
+<script src="talk.js?v=26"></script>
+<script src="world.js?v=26"></script>
+<script src="props.js?v=26"></script>
+<script src="app.js?v=26"></script>
+<script src="riso.js?v=26"></script>
+<script src="engine.js?v=26"></script>
+<script src="panels.js?v=26"></script>
+<script src="games.js?v=26"></script>
+<script src="talkus.js?v=26"></script>
+<script src="chores.js?v=26"></script>
+<script src="bedside.js?v=26"></script>
+<script src="music.js?v=26"></script>
 <script>
-const BASHKE_VERSION = 25;
+const BASHKE_VERSION = 26;
 (function () {
   try { const ts = localStorage.getItem('bashke_ts'); if (ts && ts !== 'm') document.body.classList.add('ts-' + ts); } catch (e) {}
   const el = document.getElementById('worldNote');

@@ -23,7 +23,8 @@ function renderUI() {
   else {
     if (close) Q.push(['hug', 'Hug', 'love'], ['kiss', 'Kiss', 'love'], ['hold', me.hold ? 'Let go' : 'Hold hands', me.hold ? 'on' : '']);
     else if (p && !sameScene(p) && p.real) Q.push(['join', 'Go to ' + pName(p), 'go']);
-    if (me.pose === 'sit') Q.push(['stand', 'Stand up', '']);
+    if (me.pose === 'sit') Q.push(['stand', typeof lyingOn === 'function' && lyingOn(me) ? 'Get up' : 'Stand up', '']);
+    if (typeof lyingOn === 'function' && lyingOn(me)) Q.push(['light', lightOn() ? '🌙 Lights off' : '💡 Lights on', '']);
   }
   let mq = '';
   if (typeof music !== 'undefined' && music && music.kind && me.who) {
@@ -40,6 +41,7 @@ function quickAct(k) {
   const p = partner();
   if (k === 'hug' || k === 'kiss' || k === 'wave') doAct(k);
   else if (k === 'hold') { me.hold = !me.hold; if (p && !p.real) bot.hold = me.hold; pres(); uiDirty = true; }
+  else if (k === 'light') { toggleLight(); uiDirty = true; }
   else if (k === 'stand') { standUp(); me.leftSeat = true; if (me.fx.on && SEATED_FX.has(me.fx.k)) me.fx = { ...me.fx, n: me.fx.n + 1, on: false }; pres(); uiDirty = true; }
   else if (k === 'join' && p) { goScene(p.scene); }
   else if (k === 'back') { viewScene = me.scene; uiDirty = true; }

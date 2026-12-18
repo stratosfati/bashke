@@ -33,7 +33,15 @@ let things = [], notesShared = [], notesMine = [], journal = [], mail = [], weat
 const npcs = NPCS.map(n => ({ ...n, x0: n.x, y0: n.y, tx: n.x, ty: n.y, moving: false, wait: 3 + Math.random() * 5, sayT: 120 + Math.random() * 200, say: '' }));
 
 /* ---------- scenes with saved layouts ---------- */
-function scene(id) { const s = SC[id]; if (!s) return SC.home_living; if (!s.editable || !layouts[id]) return s; const L = layouts[id]; return { ...s, props: Array.isArray(L.props) ? L.props.filter(p => PROPS[p.t]) : s.props, wallc: WALLS[L.wallc] ? L.wallc : s.wallc, floor: FLOORS[L.floor] ? L.floor : s.floor }; }
+/* rooms saved before the bedside table existed get one next to the bed */
+function withNightstand(id, props) {
+  if (id !== 'home_bed' || props.some(p => p.t === 'nightstand')) return props;
+  const bed = props.find(p => p.t === 'bed'), s = SC[id]; if (!bed) return props;
+  const [bw, bd] = dims(bed), taken = (i, j) => i < 0 || j < 0 || i >= s.w || j >= s.h || props.some(q => { const Q = PROPS[q.t]; if (!Q || !Q.solid) return false; const [w, d] = dims(q); return i >= q.x && i < q.x + w && j >= q.y && j < q.y + d; });
+  const spots = [[bed.x - 1, bed.y], [bed.x + bw, bed.y], [bed.x - 1, bed.y + 1], [bed.x + bw, bed.y + 1], [bed.x, bed.y + bd], [bed.x - 1, bed.y + bd]];
+  const sp = spots.find(([i, j]) => !taken(i, j)); return sp ? [...props, { t: 'nightstand', x: sp[0], y: sp[1], r: 0 }] : props;
+}
+function scene(id) { const s = SC[id]; if (!s) return SC.home_living; if (!s.editable || !layouts[id]) return s; const L = layouts[id]; return { ...s, props: withNightstand(id, Array.isArray(L.props) ? L.props.filter(p => PROPS[p.t]) : s.props), wallc: WALLS[L.wallc] ? L.wallc : s.wallc, floor: FLOORS[L.floor] ? L.floor : s.floor }; }
 let S = scene(me.scene), blocked = [];
 function rebuild() {
   S = scene(me.scene); blocked = Array.from({ length: S.w }, () => Array(S.h).fill(false));
@@ -180,7 +188,7 @@ function saveLayout(id) { const L = layouts[id]; if (db) db.doc('layout/' + id).
     watch('journal', v => (journal = v));
     watch('mail', v => { const before = mail.filter(m => m.to === me.who && !m.read).length; mail = v; const now = mail.filter(m => m.to === me.who && !m.read).length; if (now > before && me.who) toast('You have a new letter. Pick it up from the mailbox at home.'); });
     if (myId) watch('data/users/' + myId, v => (notesMine = v));
-    db.doc('home/state').onSnapshot(s => { if (s.exists) { home = { ...home, ...s.data() }; rerender(); if (typeof choreNews === 'function') choreNews(); } }, () => {});
+    db.doc('home/state').onSnapshot(s => { if (s.exists) { home = { ...home, ...s.data() }; rerender(); if (typeof choreNews === 'function') choreNews(); if (typeof postitNews === 'function') postitNews(); } }, () => {});
     db.doc('games/table').onSnapshot(s => { game = s.exists ? s.data() : null; if (drawer === 'games') rerender(); }, () => {});
     db.doc('music/now').onSnapshot(s => { if (s.exists) { music = s.data(); syncMusic(); if (drawer === 'music') RENDER.music(); } }, () => {});
     db.doc('weather/now').onSnapshot(s => { if (s.exists) { weather = s.data(); updStatus(); } }, () => {});
