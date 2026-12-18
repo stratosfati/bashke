@@ -30,6 +30,14 @@ function drawWalls(sc, t) {
     wallQuad('R', 0, sc.w, 0, WH, 'rgba(207,227,212,.55)'); wallQuad('L', 0, sc.h, 0, WH, 'rgba(190,215,200,.6)');
     for (let k = 0; k <= sc.w; k++) wallQuad('R', k - .03, k + .03, 0, WH, '#6E8F7B'); for (let k = 0; k <= sc.h; k++) wallQuad('L', k - .03, k + .03, 0, WH, '#6E8F7B');
     for (const z of [26, 52]) { wallQuad('R', 0, sc.w, z, z + 1.5, '#6E8F7B'); wallQuad('L', 0, sc.h, z, z + 1.5, '#6E8F7B'); }
+  } else if (sc.studio) {
+    // whitewashed brick above, sage-green panelling below, a wooden ledge on top
+    wallQuad('R', 0, sc.w, 0, WH, '#ECE8E0'); wallQuad('L', 0, sc.h, 0, WH, '#DEDAD1');
+    for (let z = 30; z < WH - 2; z += 4) { wallQuad('R', 0, sc.w, z, z + .6, '#D8D2C6'); wallQuad('L', 0, sc.h, z, z + .6, '#CBC5B8'); const off = (z / 4) % 2 ? .25 : 0; for (let s = off; s < Math.max(sc.w, sc.h); s += .5) { if (s < sc.w) wallQuad('R', s, s + .03, z, z + 4, '#D8D2C6'); if (s < sc.h) wallQuad('L', s, s + .03, z, z + 4, '#CBC5B8'); } }
+    wallQuad('R', 0, sc.w, 0, 28, '#A8B590'); wallQuad('L', 0, sc.h, 0, 28, '#9AA683');
+    for (let s = .12; s < sc.w; s += .18) wallQuad('R', s, s + .03, 2, 27, '#95A37D'); for (let s = .12; s < sc.h; s += .18) wallQuad('L', s, s + .03, 2, 27, '#88956F');
+    wallQuad('R', 0, sc.w, 27, 29, '#C9C1AF'); wallQuad('L', 0, sc.h, 27, 29, '#BDB5A3');
+    wallQuad('R', 0, sc.w, WH - 9, WH - 7, '#8A6A48'); wallQuad('L', 0, sc.h, WH - 9, WH - 7, '#7E6040');
   } else {
     wallQuad('R', 0, sc.w, 0, WH, c); wallQuad('L', 0, sc.h, 0, WH, shade(c, -.1));
     wallQuad('R', 0, sc.w, 0, 4, shade(c, -.3)); wallQuad('L', 0, sc.h, 0, 4, shade(c, -.35));
@@ -44,6 +52,9 @@ function wallBox(wall, a, b, z0, z1) { const pts = wall === 'R' ? [iso(a, 0, z0)
 function drawDeco(sc, d, t) {
   const W = d.wall, a = d.at || 0, b = a + (d.span || 1);
   if (d.kind === 'window') { wallWindow(d, t); if (fxActive === 'sleep' && W === 'R') {} return; }
+  if (d.kind === 'flash') { const cols = ['#F4EFE4', '#F4EFE4', '#E9D6B0', '#F4EFE4']; for (let k = 0; k < (d.n || 6); k++) { const s = a + (k % 3) * .42, z = 33 + Math.floor(k / 3) * 13 - (k % 2) * 2; wallQuad(W, s, s + .34, z, z + 10, '#1E1E22'); wallQuad(W, s + .04, s + .3, z + 1.2, z + 8.8, cols[k % 4]); wallQuad(W, s + .1, s + .22, z + 3, z + 7, ['#2A2A2E', '#C8282E', '#2F5E46', '#3D58B0'][k % 4]); } return; }
+  if (d.kind === 'mirror') { wallQuad(W, a, a + .55, 4, 52, '#F4F1EA'); wallQuad(W, a + .06, a + .49, 7, 49, '#BCC9CF'); wallQuad(W, a + .12, a + .2, 10, 46, 'rgba(255,255,255,.45)'); return; }
+  if (d.kind === 'ledge') { const pots = d.items || []; for (const [s, kind] of pots) { if (kind === 'plant') { wallQuad(W, s, s + .18, WH - 7, WH - 3, '#B9774A'); for (let k = 0; k < 5; k++) wallQuad(W, s - .05 + k * .07, s + .02 + k * .07, WH - 3, WH + 1 + (k % 2) * 2, '#3E7A3A'); } else if (kind === 'guitar') { wallQuad(W, s, s + .55, WH - 7, WH - 2, '#B8662A'); wallQuad(W, s + .1, s + .25, WH - 6, WH - 3, '#2A1B18'); wallQuad(W, s + .55, s + 1, WH - 5, WH - 4, '#5A3826'); } } return; }
   if (d.kind === 'painting') { wallQuad(W, a, a + .9, 30, 52, '#C9A24A'); wallQuad(W, a + .08, a + .82, 33, 49, d.c || '#3D58B0'); wallQuad(W, a + .3, a + .6, 36, 44, '#F2B43C'); return; }
   if (d.kind === 'board') { wallQuad(W, a, a + 1.6, 26, 54, '#B5885A'); for (let k = 0; k < 6; k++) wallQuad(W, a + .1 + (k % 3) * .5, a + .4 + (k % 3) * .5, 30 + Math.floor(k / 3) * 12, 39 + Math.floor(k / 3) * 12, ['#F7F2E6', '#F2D15A', '#E8A0B0'][k % 3]); return; }
   if (d.kind === 'notes') { wallQuad(W, a, a + 1, 22, 60, '#C9BFA8'); wallQuad(W, a + .08, a + .92, 25, 57, '#8FA7B5'); for (let k = 0; k < 9; k++) wallQuad(W, a + .1 + rnd(k) * .7, a + .2 + rnd(k) * .7, 28 + rnd(k + 3) * 24, 31 + rnd(k + 3) * 24, ['#F2D15A', '#F7F2E6', '#E8A0B0'][k % 3]); return; }
@@ -146,8 +157,9 @@ function draw(t) {
   for (const p of sc.props) {
     const P = PROPS[p.t]; if (!P) continue; const [w, d] = dims(p);
     if (p.t === 'boat' && !eventOn('boat')) continue;
-    const key = P.flatProp ? -100 + p.x + p.y : p.x + w / 2 + p.y + d / 2 + (w + d) / 6;
+    const key = P.overhead ? 900 + p.x + p.y : P.flatProp ? -100 + p.x + p.y : p.x + w / 2 + p.y + d / 2 + (w + d) / 6;
     list.push({ key, f: () => { try { P.draw(p, t); } catch (e) {} } });
+    if (P.overhead) continue;
     const top = iso(p.x + w / 2, p.y + d / 2, P.flatProp ? 2 : (p.t === 'building' ? (p.h || 50) : p.t === 'dome' || p.t === 'library' ? 50 : 30));
     const a = iso(p.x, p.y + d), b = iso(p.x + w, p.y), c2 = iso(p.x + w, p.y + d);
     const box2 = [Math.min(a[0], c2[0], top[0] - 6), Math.min(top[1], b[1]) - 6, Math.max(b[0], c2[0], top[0] + 6), Math.max(a[1], c2[1])];
@@ -230,12 +242,13 @@ function draw(t) {
   // build mode outlines
   if (buildMode && viewScene === me.scene && S.editable) drawBuildOverlay(t);
   // particles
-  for (const q of parts) { if (q.fly) { if (q.t < 0) continue; const k = clamp(q.t / 1.1, 0, 1); heart(q.x + (q.tx - q.x) * k, q.y + (q.ty - q.y) * k - Math.sin(k * Math.PI) * 18, q.c); } else if (q.note) note(q.x, q.y, q.c); else if (q.bub) { cx.strokeStyle = `rgba(255,255,255,${q.life / 3})`; cx.beginPath(); cx.arc(q.x, q.y, q.r, 0, 7); cx.stroke(); } else if (q.drop) R(q.x, q.y, 1, 3, '#6FB7FF'); else if (q.dust) R(q.x, q.y, 2, 2, `rgba(220,205,180,${Math.min(1, q.life)})`); else heart(q.x, q.y, q.c); }
+  for (const q of parts) { if (q.fly) { if (q.t < 0) continue; const k = clamp(q.t / 1.1, 0, 1); heart(q.x + (q.tx - q.x) * k, q.y + (q.ty - q.y) * k - Math.sin(k * Math.PI) * 18, q.c); } else if (q.note) note(q.x, q.y, q.c); else if (q.bub) { cx.strokeStyle = `rgba(255,255,255,${q.life / 3})`; cx.beginPath(); cx.arc(q.x, q.y, q.r, 0, 7); cx.stroke(); } else if (q.drop) R(q.x, q.y, 1, 3, '#6FB7FF'); else if (q.ink) R(q.x, q.y, 1, 1, '#1E1E22'); else if (q.dust) R(q.x, q.y, 2, 2, `rgba(220,205,180,${Math.min(1, q.life)})`); else heart(q.x, q.y, q.c); }
   // light, weather, mood (drawn over the whole screen)
   cx.setTransform(RS, 0, 0, RS, 0, 0);
   const outdoor = sc.kind === 'out';
   if (sc.kind !== 'map' && look !== 'riso') drawNight(outdoor);
   if (fx === 'movie' || fx === 'sleep') { cx.fillStyle = 'rgba(10,12,30,.45)'; cx.fillRect(0, 0, LW, LH); }
+  if (sc.warm && viewScene === me.scene) { cx.fillStyle = (typeof lightOn !== 'function' || lightOn()) ? 'rgba(255,186,110,.07)' : 'rgba(8,10,36,.5)'; cx.fillRect(0, 0, LW, LH); }
   if (eventOn('mist')) { cx.fillStyle = 'rgba(255,255,255,.18)'; cx.fillRect(0, 0, LW, LH); }
   drawWeather(t, currentWeather(), outdoor || sc.kind === 'map');
   if (sc.moody && look !== 'riso') { const g = cx.createRadialGradient(LW / 2, LH / 2, 60, LW / 2, LH / 2, 220); g.addColorStop(0, 'rgba(10,6,20,0)'); g.addColorStop(1, 'rgba(10,6,20,.55)'); cx.fillStyle = g; cx.fillRect(0, 0, LW, LH); }
@@ -295,7 +308,7 @@ function propAct(a, p) {
   if (a === 'fridge') openDrawer('fridge'); else if (a === 'stove') openDrawer(cooking() ? 'cook' : 'cookpick'); else if (a === 'coffee') openDrawer('coffee');
   else if (a === 'cupboard') openDrawer('cupboard'); else if (a === 'mail') openDrawer('mail'); else if (a === 'games') openDrawer('games');
   else if (a === 'piano') doAct('piano'); else if (a === 'music') openDrawer('music');
-  else if (a === 'light') toggleLight(); else if (a === 'postit') openDrawer('postit');
+  else if (a === 'light') toggleLight(); else if (a === 'draw') openDrawer('flash'); else if (a === 'postit') openDrawer('postit');
   else if (a === 'bath') setFx('bath'); else if (a === 'brush') setFx('brush');
 }
 const KEYDIR = { arrowup: [-1, -1], w: [-1, -1], arrowdown: [1, 1], s: [1, 1], arrowleft: [-1, 1], a: [-1, 1], arrowright: [1, -1], d: [1, -1] };
@@ -316,11 +329,11 @@ function update(dt, t) {
   if (travelT > 0) travelT -= dt;
   for (const k of keys) { if (me.path.length) break; const [dx, dy] = KEYDIR[k]; standUp(); me.leftSeat = true; const i = Math.floor(me.x) + dx, j = Math.floor(me.y) + dy; if (walkable(i, j)) me.path = [[i + .5, j + .5]]; break; }
   const fx = effFx();
-  if (fx !== fxNow) { fxNow = fx; fxT0 = t; me.leftSeat = false; if (fx && SEATED_FX.has(fx) && me.pose !== 'sit' && !me.pendingSeat) { takeSeat(me, (SEAT_FOR[fx] || []).length ? SEAT_FOR[fx] : null, me.who === 'une' ? 0 : 1); if (!(SEAT_FOR[fx] || []).length) { me.pose = 'sit'; me.sz = 0; } } if (!fx && me.fx.k && SEATED_FX.has(me.fx.k)) standUp(); }
+  if (fx !== fxNow) { if (bot.pose === 'sit' && fxNow && SEATED_FX.has(fxNow)) standUp(bot); fxNow = fx; fxT0 = t; me.leftSeat = false; if (fx && SEATED_FX.has(fx) && me.pose !== 'sit' && !me.pendingSeat) { takeSeat(me, (SEAT_FOR[fx] || []).length ? SEAT_FOR[fx] : null, me.who === 'une' ? 0 : 1); if (!(SEAT_FOR[fx] || []).length) { me.pose = 'sit'; me.sz = 0; } } if (!fx && me.fx.k && SEATED_FX.has(me.fx.k)) standUp(); }
   stepPath(me, dt, 2.4); arriveSeat(me);
   // practice partner
   if (!remote && botOn && me.who && viewScene === me.scene) {
-    if (fx && SEATED_FX.has(fx)) { if (bot.pose !== 'sit' && !bot.pendingSeat) { const types = (SEAT_FOR[fx] || []).length ? SEAT_FOR[fx] : null; if (types) takeSeat(bot, types, me.who === 'une' ? 1 : 0); else { bot.pose = 'sit'; bot.sz = 0; } } }
+    if (fx && SEATED_FX.has(fx)) { if (bot.pose !== 'sit' && !bot.pendingSeat) { const types = fx === 'tattoo' ? (me.who === 'une' ? ['tattoobed'] : ['stool']) : (SEAT_FOR[fx] || []).length ? SEAT_FOR[fx] : null; if (types) takeSeat(bot, types, fx === 'tattoo' ? 0 : me.who === 'une' ? 1 : 0); else { bot.pose = 'sit'; bot.sz = 0; } } }
     else if (me.pose === 'sit' && !fx) { if (bot.pose !== 'sit' && !bot.pendingSeat && gdist(bot, me) < 4) { const seats = seatsOf(null).filter(s => gdist(s, me) > .3).sort((a, b) => gdist(a, me) - gdist(b, me)); if (seats[0] && gdist(seats[0], me) < 2.5) { bot.pendingSeat = seats[0]; walkTo(bot, ...seatApproach(seats[0])); } } }
     else {
       if (bot.pose === 'sit') standUp(bot);

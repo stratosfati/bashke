@@ -75,9 +75,10 @@ const FLOORS = {
   grass: (i, j) => ['#7DB45E', '#74AB56', '#86BC66'][Math.floor(rnd(i * 17 + j * 3) * 3)],
   path: (i, j) => ['#D9C9A3', '#D1C09A', '#E0D1AE'][Math.floor(rnd(i * 5 + j * 9) * 3)],
   sand: (i, j) => ((i + j) % 2 ? '#E8D9B0' : '#E0CFA3'),
+  terrazzo: (i, j) => ((i + j) % 2 ? '#D3D0C9' : '#CBC8C0'),
   map: (i, j) => ['#9CC07A', '#95BA72', '#A4C783'][Math.floor(rnd(i * 3 + j * 11) * 3)],
 };
-const WALLS = { cream: '#E9D9BF', sage: '#B9C9AE', blush: '#E8C4B8', sky: '#BFD3E2', ochre: '#E2B96B', plum: '#7A5A78', night: '#2E2540', wood: '#B07A47', green: '#2F4A3E', white: '#F2EFE8', tile: '#DCE7DE' };
+const WALLS = { cream: '#E9D9BF', sage: '#B9C9AE', blush: '#E8C4B8', sky: '#BFD3E2', ochre: '#E2B96B', plum: '#7A5A78', night: '#2E2540', wood: '#B07A47', green: '#2F4A3E', white: '#F2EFE8', tile: '#DCE7DE', studio: '#ECE8E0' };
 const WATER = ['#5C7FA6', '#5679A0', '#6386AD'];
 
 /* ---------- weather & time ---------- */
