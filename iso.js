@@ -16,25 +16,30 @@ const glow = (x, y, r, rgba) => { const g = cx.createRadialGradient(x, y, 1, x, 
 
 /* camera for the current scene */
 const cam = { ox: 160, oy: 60, z: 1, VW: LW, VH: LH };
-/* camera: on a tall phone screen it comes closer and follows you; on wide screens it shows the whole place */
-const camF = { x: 0, y: 0, id: '' };
+/* camera: on a tall phone screen it comes closer. It stays completely still while you walk,
+   and only glides (slowly, once) when you get near the edge of the screen. */
+const camF = { x: 0, y: 0, id: '', from: null, to: null, t0: 0 };
+const easeIO = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
 function setCam(sc, focus) {
   const dh = (sc.w + sc.h) * TH / 2, dw = (sc.w + sc.h) * TW / 2, top = sc.kind === 'room' ? 84 : sc.kind === 'map' ? 64 : 58, bottom = 14;
   const fit = Math.min(LW * .97 / dw, LH * .97 / (dh + top + bottom), 2.4);
   const tall = LH > LW * 1.05, follow = tall && sc.kind !== 'map' && focus;
-  cam.z = follow ? Math.min(Math.max(fit * 1.8, fit), 3.2) : tall && sc.kind === 'map' ? Math.min(fit * 1.25, LH * .97 / (dh + top + bottom)) : fit;
+  cam.z = follow ? Math.min(Math.max(fit * 1.45, fit), 2.7) : tall && sc.kind === 'map' ? Math.min(fit * 1.25, LH * .97 / (dh + top + bottom)) : fit;
   cam.VW = LW / cam.z; cam.VH = LH / cam.z;
   const fitOx = cam.VW / 2 - (sc.w - sc.h) * TW / 4, fitOy = (cam.VH - (dh + top + bottom)) / 2 + top;
-  if (!follow && !(tall && sc.kind === 'map')) { cam.ox = Math.round(fitOx); cam.oy = Math.round(fitOy); camF.id = ''; return; }
-  // where to look (in world pixels, before the offset)
-  const fx = focus ? (focus[0] - focus[1]) * TW / 2 : (sc.w - sc.h) * TW / 4, fy = focus ? (focus[0] + focus[1]) * TH / 2 - 22 : dh / 2;
-  const key = sc.name + '|' + LW + 'x' + LH;
-  if (camF.id !== key) { camF.x = fx; camF.y = fy; camF.id = key; } else { camF.x += (fx - camF.x) * .12; camF.y += (fy - camF.y) * .12; }
+  if (!follow) { cam.ox = Math.round(fitOx * cam.z) / cam.z; cam.oy = Math.round(fitOy * cam.z) / cam.z; camF.id = ''; return; }
   const minX = -sc.h * TW / 2 - 6, maxX = sc.w * TW / 2 + 6, minY = -top, maxY = dh + bottom;
-  let ox = cam.VW / 2 - camF.x, oy = cam.VH / 2 - camF.y;
-  if (maxX - minX <= cam.VW) ox = fitOx; else ox = Math.min(-minX, Math.max(cam.VW - maxX, ox));
-  if (maxY - minY <= cam.VH) oy = fitOy; else oy = Math.min(-minY, Math.max(cam.VH - maxY, oy));
-  cam.ox = Math.round(ox); cam.oy = Math.round(oy);
+  const wide = maxX - minX > cam.VW, high = maxY - minY > cam.VH;
+  // keep a wanted centre inside the place, so the camera never shows empty space
+  const clampC = (x, y) => [wide ? Math.min(maxX - cam.VW / 2, Math.max(minX + cam.VW / 2, x)) : cam.VW / 2 - fitOx, high ? Math.min(maxY - cam.VH / 2, Math.max(minY + cam.VH / 2, y)) : cam.VH / 2 - fitOy];
+  const fx = (focus[0] - focus[1]) * TW / 2, fy = (focus[0] + focus[1]) * TH / 2 - 22;
+  const key = sc.name + '|' + LW + 'x' + LH, now = performance.now() / 1000;
+  if (camF.id !== key) { [camF.x, camF.y] = clampC(fx, fy); camF.id = key; camF.to = null; }
+  if (camF.to) { const k = Math.min(1, (now - camF.t0) / 1.1), e2 = easeIO(k); camF.x = camF.from[0] + (camF.to[0] - camF.from[0]) * e2; camF.y = camF.from[1] + (camF.to[1] - camF.from[1]) * e2; if (k >= 1) camF.to = null; }
+  else if (Math.abs(fx - camF.x) > cam.VW * .3 || Math.abs(fy - camF.y) > cam.VH * .27) {
+    const to = clampC(fx, fy); if (Math.hypot(to[0] - camF.x, to[1] - camF.y) > 6) { camF.from = [camF.x, camF.y]; camF.to = to; camF.t0 = now; }
+  }
+  const z = cam.z; cam.ox = Math.round((cam.VW / 2 - camF.x) * z) / z; cam.oy = Math.round((cam.VH / 2 - camF.y) * z) / z;
 }
 const iso = (gx, gy, z = 0) => [cam.ox + (gx - gy) * TW / 2, cam.oy + (gx + gy) * TH / 2 - z];
 function screenToGrid(sx, sy) { const a = (sx - cam.ox) / (TW / 2), b = (sy - cam.oy) / (TH / 2); return [(a + b) / 2, (b - a) / 2]; }

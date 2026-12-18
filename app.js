@@ -173,6 +173,7 @@ function saveLayout(id) { const L = layouts[id]; if (db) db.doc('layout/' + id).
   if (db) {
     const watch = (col, fn) => db.collection(col).onSnapshot(s => { fn(s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.at || 0) - (b.at || 0))); rerender(); }, () => {});
     watch('things', v => (things = v));
+    watch('chat', v => { if (typeof gotMsgs === 'function') gotMsgs(v); });
     watch('notes', v => (notesShared = v));
     watch('journal', v => (journal = v));
     watch('mail', v => { const before = mail.filter(m => m.to === me.who && !m.read).length; mail = v; const now = mail.filter(m => m.to === me.who && !m.read).length; if (now > before && me.who) toast('You have a new letter. Pick it up from the mailbox at home.'); });

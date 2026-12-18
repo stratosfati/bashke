@@ -114,7 +114,7 @@ function flushLabels() {
   LABELS.forEach((L, i) => {
     let el = labelPool[i]; if (!el) { el = document.createElement('span'); el.className = 'lab'; host.append(el); labelPool[i] = el; }
     if (el.textContent !== L.text) el.textContent = L.text;
-    const place = L.bg.includes('197,31,47') ? 'go' : L.bg === 'rgba(0,0,0,0)' ? 'clear' : L.bg.includes('90,50,20') ? 'npc' : 'tag';
+    const place = L.bg === 'say' ? 'say' : L.bg.includes('197,31,47') ? 'go' : L.bg === 'rgba(0,0,0,0)' ? 'clear' : L.bg.includes('90,50,20') ? 'npc' : 'tag';
     if (el.dataset.k !== place) { el.dataset.k = place; }
     el.hidden = false;
   });
@@ -136,7 +136,7 @@ function flushLabels() {
 function draw(t) {
   hits = [];
   const sc = viewScene === me.scene ? S : SC[viewScene];
-  { let f = null; if (viewScene === me.scene && me.who) { const p = partner(); f = [me.x, me.y]; if (p && sameScene(p)) { const px = p.real ? remote.dx : p.x, py = p.real ? remote.dy : p.y; if (Math.hypot(px - me.x, py - me.y) < 3.5) f = [(me.x + px) / 2, (me.y + py) / 2]; } } setCam(sc, f); }
+  setCam(sc, viewScene === me.scene && me.who ? [me.x, me.y] : null);
   LABELS = [];
   cx.setTransform(RS, 0, 0, RS, 0, 0); drawBackground(sc, t);
   cx.setTransform(cam.z * RS, 0, 0, cam.z * RS, 0, 0);
@@ -214,6 +214,7 @@ function draw(t) {
     cx.font = '7px Silkscreen, monospace'; labs.forEach(l => (l.w = cx.measureText(l.text).width + 6));
     if (labs.length > 1) { const [A, B] = labs[0].x <= labs[1].x ? labs : [labs[1], labs[0]], need = (A.w + B.w) / 2 + 2; if (B.x - A.x < need && Math.abs(A.y - B.y) < 10) { const push = (need - (B.x - A.x)) / 2; A.x -= push; B.x += push; } }
     labs.forEach(l => nameTag(l.text, l.x, l.y));
+    if (typeof sayNow !== 'undefined') ents.forEach((en, i) => { const s = sayNow[en.c.who]; if (s && s.until > t) nameTag(s.text, labs[i].x, labs[i].y - 17, 'say'); });
   }
   // maps: labels and where the other one is
   if (sc.kind === 'map') {

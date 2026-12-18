@@ -8,7 +8,7 @@ function openDrawer(kind, arg) {
   if (innerWidth < 980) setTimeout(() => $('drawer').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 30);
   uiDirty = true;
 }
-function closeDrawer() { drawer = null; $('drawer').hidden = true; chatWith = null; if (me.bk >= 0) { me.bk = -1; pres(); } buildMode = null; uiDirty = true; }
+function closeDrawer() { if (drawer === 'msgs' && typeof markMsgsRead === 'function') markMsgsRead(); drawer = null; $('drawer').hidden = true; chatWith = null; if (me.bk >= 0) { me.bk = -1; pres(); } buildMode = null; uiDirty = true; }
 $('drawerClose').onclick = closeDrawer;
 const when = ts => { const d = new Date(ts || Date.now()); return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }); };
 const qText = i => (i >= 100 ? SILLY[i - 100] : QUESTIONS[i]) || '';

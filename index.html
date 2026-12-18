@@ -73,7 +73,7 @@ canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rend
 .status{display:flex;gap:8px;align-items:center;color:#d9def7;font-size:15px;padding:8px 4px 0;min-height:30px}
 .dot{width:10px;height:10px;border-radius:50%;background:#888;flex:none}.dot.on{background:#5BD17A;box-shadow:0 0 8px #5BD17A}
 .toast{color:#FFD58A;min-height:22px;padding:0 4px;font-size:15px}
-.tools{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:8px}
+.tools{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:8px}
 .tool{position:relative;min-height:48px;border-radius:12px;border:2px solid #34407a;background:#263064;color:#E9ECFB;font-size:14px;padding:4px 2px}
 .tool.on{background:#F2B43C;color:#2a1b0c;border-color:#b07d18}
 .tool b{position:absolute;top:-6px;right:-4px;background:var(--red);color:#fff;border-radius:999px;font-size:12px;min-width:20px;height:20px;line-height:20px;padding:0 5px}
@@ -91,7 +91,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </style>
 <div class="wrap">
 <main>
-  <header><h1>Bash<span>kë</span></h1><span class="wx" id="wx"></span><span class="ver">v21</span></header>
+  <header><h1>Bash<span>kë</span></h1><span class="wx" id="wx"></span><span class="ver">v22</span></header>
   <div class="case">
     <div class="screen">
       <canvas id="cv" width="320" height="240" aria-label="Game world: tap to walk, tap people, furniture and shelves to use them"></canvas><div class="labels" id="labels" aria-hidden="true"></div>
@@ -102,7 +102,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
     <div class="status"><span class="dot" id="dot"></span><span id="status">Starting…</span></div>
     <div class="toast" id="toast" aria-live="polite"></div>
     <nav class="tools" aria-label="Menu">
-      <button class="tool" data-p="map"><span class="ti" aria-hidden="true">🗺️</span>Map</button><button class="tool" data-p="together"><span class="ti" aria-hidden="true">💞</span>Us</button><button class="tool" data-p="do"><span class="ti" aria-hidden="true">✨</span>Do</button><button class="tool" data-p="lists"><span class="ti" aria-hidden="true">📋</span>Lists</button><button class="tool" data-p="mail"><span class="ti" aria-hidden="true">✉️</span>Mail<b id="mailBadge" hidden></b></button><button class="tool" data-p="notes"><span class="ti" aria-hidden="true">📝</span>Notes</button><button class="tool" data-p="me"><span class="ti" aria-hidden="true">🙂</span>Me</button>
+      <button class="tool" data-p="map"><span class="ti" aria-hidden="true">🗺️</span>Map</button><button class="tool" data-p="together"><span class="ti" aria-hidden="true">💞</span>Us</button><button class="tool" data-p="do"><span class="ti" aria-hidden="true">✨</span>Do</button><button class="tool" data-p="lists"><span class="ti" aria-hidden="true">📋</span>Lists</button><button class="tool" data-p="msgs"><span class="ti" aria-hidden="true">💬</span>Chat<b id="msgBadge" hidden></b></button><button class="tool" data-p="mail"><span class="ti" aria-hidden="true">✉️</span>Mail<b id="mailBadge" hidden></b></button><button class="tool" data-p="notes"><span class="ti" aria-hidden="true">📝</span>Notes</button><button class="tool" data-p="me"><span class="ti" aria-hidden="true">🙂</span>Me</button>
     </nav>
   </div>
   <p class="hint">Tap the floor to walk. Tap people to talk, chairs to sit, shelves to browse, sparkles to pick things up. The map takes you to Paris, Münster, Prishtina or home.</p>
@@ -305,6 +305,21 @@ header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
 .ytbar{font:500 15px Jost,system-ui,sans-serif}
 .ver{margin-left:auto;font:600 13px Jost,system-ui,sans-serif;opacity:.55}
 .basketbar{flex-wrap:nowrap}
+
+/* chat between the two of you */
+.msglog{display:flex;flex-direction:column;gap:8px;padding:4px 0 8px}
+.msgday{align-self:center;font-size:calc(var(--fs)*.78)!important;opacity:.65;margin:10px 0 2px}
+.msg2{max-width:82%;padding:10px 14px;border-radius:20px;box-shadow:0 1px 2px #0002}
+.msg2 p{margin:0;font-size:var(--fs);line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg2 small{display:block;margin-top:3px;font-size:calc(var(--fs)*.7);opacity:.65}
+.msg2.mine{align-self:flex-end;background:#2C4596;color:#fff;border-bottom-right-radius:6px}
+.msg2.theirs{align-self:flex-start;background:#fff;color:#22213a;border:2px solid var(--line);border-bottom-left-radius:6px}
+.msgempty{text-align:center;margin:24px 0}
+.msgform{position:sticky;bottom:-22px;display:flex;gap:8px;align-items:flex-end;background:var(--paper);margin:8px -18px -22px;padding:10px 18px 14px;border-top:1px solid var(--line)}
+.msgform textarea{flex:1;resize:none;min-height:52px;max-height:140px;font:var(--fs)/1.35 Jost,system-ui,sans-serif!important;border-radius:18px;padding:12px 14px}
+.msgform .btn{flex:none;min-height:52px}
+.lab[data-k=say]{background:#fff;color:#22213a;border:2px solid #22213a;border-radius:16px;white-space:normal;max-width:62%;text-align:center;font-weight:500;padding:6px 12px;box-shadow:0 3px 0 #0003}
+.tool b#msgBadge{position:absolute;top:-6px;right:-4px;background:var(--red);color:#fff;border-radius:999px;font-size:12px;min-width:20px;height:20px;line-height:20px;padding:0 5px}
 /* ===== phone: the game fills the screen, menu buttons sit at the bottom ===== */
 html.phone,html.phone body{height:100%;overflow:hidden;overscroll-behavior:none}
 html.phone .wrap{padding:0;gap:0;height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:none}
@@ -317,7 +332,7 @@ html.phone .screen canvas{position:absolute;inset:0;width:100%;height:100%}
 html.phone .status{position:absolute;left:10px;right:10px;top:calc(var(--placeH,40px) + 14px);pointer-events:none;padding:0;min-height:0;z-index:2}
 html.phone .status span#status{background:rgba(13,18,48,.72);color:#fff;padding:5px 12px;border-radius:999px;font-size:calc(var(--ui)*.82)}
 html.phone .status .dot{display:none}
-html.phone .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--toolsH,70px) + 70px);z-index:7;max-width:92vw;text-align:center;pointer-events:none;background:rgba(13,18,48,.9);color:#FFE3A6;border-radius:16px;padding:10px 16px;min-height:0;box-shadow:0 6px 18px #0006}
+html.phone .toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 118px);bottom:auto;z-index:7;max-width:92vw;text-align:center;pointer-events:none;background:rgba(13,18,48,.9);color:#FFE3A6;border-radius:16px;padding:10px 16px;min-height:0;box-shadow:0 6px 18px #0006}
 html.phone .toast:empty{display:none}
 html.phone .tools{margin:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:6px;background:#141a3a;border-top:2px solid #2C4596}
 html.phone .hint{display:none}
@@ -341,25 +356,26 @@ body.riso.phone .status span#status{background:#FBF7EC;color:#231F1C;border:1.5p
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="config.js?v=21"></script>
-<script src="net.js?v=21"></script>
-<script src="sprites.js?v=21"></script>
-<script src="iso.js?v=21"></script>
-<script src="books.js?v=21"></script>
-<script src="food.js?v=21"></script>
-<script src="icons.js?v=21"></script>
-<script src="people.js?v=21"></script>
-<script src="talk.js?v=21"></script>
-<script src="world.js?v=21"></script>
-<script src="props.js?v=21"></script>
-<script src="app.js?v=21"></script>
-<script src="riso.js?v=21"></script>
-<script src="engine.js?v=21"></script>
-<script src="panels.js?v=21"></script>
-<script src="games.js?v=21"></script>
-<script src="music.js?v=21"></script>
+<script src="config.js?v=22"></script>
+<script src="net.js?v=22"></script>
+<script src="sprites.js?v=22"></script>
+<script src="iso.js?v=22"></script>
+<script src="books.js?v=22"></script>
+<script src="food.js?v=22"></script>
+<script src="icons.js?v=22"></script>
+<script src="people.js?v=22"></script>
+<script src="talk.js?v=22"></script>
+<script src="world.js?v=22"></script>
+<script src="props.js?v=22"></script>
+<script src="app.js?v=22"></script>
+<script src="riso.js?v=22"></script>
+<script src="engine.js?v=22"></script>
+<script src="panels.js?v=22"></script>
+<script src="games.js?v=22"></script>
+<script src="talkus.js?v=22"></script>
+<script src="music.js?v=22"></script>
 <script>
-const BASHKE_VERSION = 21;
+const BASHKE_VERSION = 22;
 (function () {
   try { const ts = localStorage.getItem('bashke_ts'); if (ts && ts !== 'm') document.body.classList.add('ts-' + ts); } catch (e) {}
   const el = document.getElementById('worldNote');
