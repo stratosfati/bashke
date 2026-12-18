@@ -354,7 +354,11 @@ body.riso.phone .status span#status{background:#FBF7EC;color:#231F1C;border:1.5p
   if (NET.ok) el.innerHTML = 'You are in your shared world. Send the same link to the other one (Me → Copy our private link).';
   else if (NET.reason === 'nokey') { el.innerHTML = 'To play together, make your own private world, then send its link to the other one.<button class="btn" id="newWorld">Make our world</button>'; document.getElementById('newWorld').onclick = () => NET.newRoom(); }
   else el.innerHTML = NET.reason === 'config' ? 'Playing on this device only. To be together live, add your Firebase settings to config.js (see the README).' : 'You seem to be offline, so you are playing on this device only.';
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    const had = !!navigator.serviceWorker.controller; let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !reloaded) { reloaded = true; location.reload(); } });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { r.update(); document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update(); }); }).catch(() => {});
+  }
 })();
 </script>
 </body>
