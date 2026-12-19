@@ -26,6 +26,7 @@ function renderUI() {
     if (me.pose === 'sit') Q.push(['stand', typeof lyingOn === 'function' && lyingOn(me) ? 'Get up' : 'Stand up', '']);
     if (typeof lyingOn === 'function' && lyingOn(me)) Q.push(['light', lightOn() ? '🌙 Lights off' : '💡 Lights on', '']);
     if (me.scene === 'home_bed' && typeof togglePyjamas === 'function') Q.push(['pj', me.pj ? '👕 Get dressed' : '🌙 Pyjamas', '']);
+    if (me.scene === 'home_bed' && me.who === 'ajo' && typeof toggleGlasses === 'function') Q.push(['glasses', me.ng ? '👓 Glasses on' : '👓 Glasses off', '']);
   }
   let mq = '';
   if (typeof music !== 'undefined' && music && music.kind && me.who) {
@@ -44,6 +45,7 @@ function quickAct(k) {
   else if (k === 'hold') { me.hold = !me.hold; if (p && !p.real) bot.hold = me.hold; pres(); uiDirty = true; }
   else if (k === 'light') { toggleLight(); uiDirty = true; }
   else if (k === 'pj') { togglePyjamas(); }
+  else if (k === 'glasses') { toggleGlasses(); }
   else if (k === 'stand') { standUp(); me.leftSeat = true; if (me.fx.on && SEATED_FX.has(me.fx.k)) me.fx = { ...me.fx, n: me.fx.n + 1, on: false }; pres(); uiDirty = true; }
   else if (k === 'join' && p) { goScene(p.scene); }
   else if (k === 'back') { viewScene = me.scene; uiDirty = true; }

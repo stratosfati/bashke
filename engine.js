@@ -135,7 +135,7 @@ function drawSprite(who, frame, sx, sy, isMe, t) {
   const sit = frame === 'sit' || frame === 'sithappy', top = sit ? sy - 39 : sy - 47;
   if (!sit) { cx.fillStyle = 'rgba(0,0,0,.18)'; cx.beginPath(); cx.ellipse(sx, sy, 8, 3, 0, 0, 7); cx.fill(); }
   cx.drawImage(img, Math.round(sx - 16), Math.round(top));
-  const cw = COL[who.replace('_pj', '')]; if (isMe) { const ay = top - 4 + Math.round(Math.sin(t * 4)); R(sx - 2, ay, 5, 1, cw); R(sx - 1, ay + 1, 3, 1, cw); R(sx, ay + 2, 1, 1, cw); }
+  const cw = COL[who.split('_')[0]]; if (isMe) { const ay = top - 4 + Math.round(Math.sin(t * 4)); R(sx - 2, ay, 5, 1, cw); R(sx - 1, ay + 1, 3, 1, cw); R(sx, ay + 2, 1, 1, cw); }
 }
 let LABELS = [];
 function nameTag(text, sx, sy, bg = 'rgba(13,18,48,.6)', fg = '#fff', screen = false, go = '') { const k = screen ? 1 : cam.z; LABELS.push({ text, x: sx * k, y: sy * k, bg, fg, go }); }
