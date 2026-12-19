@@ -6,7 +6,11 @@ const NET = { ok: false, key: null, reason: '' };
   const cfgOk = typeof FIREBASE_CONFIG === 'object' && FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && !/PASTE/i.test(FIREBASE_CONFIG.apiKey) && FIREBASE_CONFIG.databaseURL;
   const fromHash = (location.hash.match(/k=([A-Za-z0-9_-]{20,64})/) || [])[1];
   const asHash = ((location.hash.match(/as=(rinea|jeta)/i) || [])[1] || '').toLowerCase();
-  if (asHash) try { localStorage.setItem('bashke_as', asHash === 'jeta' ? 'ajo' : 'une'); } catch (e) {}
+  if (asHash) try {
+    const want = asHash === 'jeta' ? 'ajo' : 'une', had = localStorage.getItem('bashke_as');
+    // a phone that already belongs to one of you only switches if you say so (e.g. you opened her link just to check it)
+    if (!had || had === want || confirm('This phone is ' + (had === 'ajo' ? 'Jeta' : 'Rinea') + '\u2019s. This link is ' + (want === 'ajo' ? 'Jeta' : 'Rinea') + '\u2019s.\n\nSwitch this phone to ' + (want === 'ajo' ? 'Jeta' : 'Rinea') + '?')) localStorage.setItem('bashke_as', want);
+  } catch (e) {}
   try { NET.as = localStorage.getItem('bashke_as') || null; } catch (e) { NET.as = asHash ? (asHash === 'jeta' ? 'ajo' : 'une') : null; }
   let saved = null; try { saved = localStorage.getItem('bashke_room'); } catch (e) {}
   NET.key = fromHash || saved || null;
