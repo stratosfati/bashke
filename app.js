@@ -22,7 +22,7 @@ const me = { who: (typeof NET !== 'undefined' && NET.as) || store.who || null, n
 let viewScene = me.scene;            // what the screen shows (can be a map while you stay at your place)
 let camMode = store.cam || 'still';
 let botOn = store.bot !== false, musicOn = false, look = store.lk || 'pixel';
-const save = () => { try { localStorage.setItem('bashke4', JSON.stringify({ who: me.who, name: me.name, scene: me.scene, bot: botOn, lk: look, cam: camMode })); } catch (e) {} };
+const save = () => { try { localStorage.setItem('bashke4', JSON.stringify({ who: me.who, name: me.name, scene: me.scene, bot: botOn, lk: look, cam: camMode, pj: !!me.pj })); } catch (e) {} };
 let remote = null, dupe = false, conn = false, room = null, db = null, userCap = null, myId = null;
 const seen = { act: -1, heart: -1, fx: -1, show: -1, q: -1 };
 const bot = { x: 5.5, y: 5.5, path: [], pose: 'stand', sz: 0, moving: false, wait: 1, hold: false, bk: -1, nextBk: 25 };
@@ -90,7 +90,7 @@ function standUp(c = me) { if (c.pose === 'sit') { c.pose = 'stand'; c.sz = 0; c
 /* ---------- partner ---------- */
 const partner = () => {
   if (remote) return { ...remote, real: true };
-  if (botOn && me.who) return { who: other(me.who), scene: me.scene, x: bot.x, y: bot.y, pose: bot.pose, sz: bot.sz, hold: bot.hold, moving: bot.moving, fx: { k: '', on: false }, bk: bot.bk, real: false };
+  if (botOn && me.who) return { who: other(me.who), scene: me.scene, x: bot.x, y: bot.y, pose: bot.pose, sz: bot.sz, hold: bot.hold, moving: bot.moving, fx: { k: '', on: false }, bk: bot.bk, pj: !!bot.pj, real: false };
   return null;
 };
 const pName = p => (p.real ? (p.name || NAME[p.who]) : NAME[p.who] + ' (practice)');
@@ -112,7 +112,7 @@ function currentWeather() { if (!weather) return null; const c = cityOf(me.scene
 let lastSent = '', sendT = 0;
 function pres(force) {
   if (!room || !me.who) return;
-  const g = { who: me.who, name: me.name.slice(0, 16), scene: me.scene, x: +me.x.toFixed(2), y: +me.y.toFixed(2), pose: me.pose, sz: me.sz, hold: me.hold, mv: me.moving, act: me.act, fx: me.fx, heart: me.heart, bk: me.bk, show: me.show, q: me.q };
+  const g = { who: me.who, name: me.name.slice(0, 16), scene: me.scene, x: +me.x.toFixed(2), y: +me.y.toFixed(2), pose: me.pose, sz: me.sz, hold: me.hold, mv: me.moving, act: me.act, fx: me.fx, heart: me.heart, bk: me.bk, show: me.show, q: me.q, pj: !!me.pj };
   const s = JSON.stringify(g); if (!force && s === lastSent) return; lastSent = s;
   room.presence({ g }).catch(() => {});
 }
@@ -123,7 +123,7 @@ function readRemote(p) {
   return { who: g.who, name: typeof g.name === 'string' ? g.name.replace(/[\u0000-\u001f]/g, '').slice(0, 16) : '', scene: SC[g.scene] && SC[g.scene].kind !== 'map' ? g.scene : 'home_living',
     x: num(g.x, 0, 20, 3), y: num(g.y, 0, 20, 3), pose: g.pose === 'sit' ? 'sit' : 'stand', sz: num(g.sz, 0, 20, 0), hold: g.hold === true, moving: g.mv === true,
     act: { k: typeof act.k === 'string' ? act.k.slice(0, 20) : '', n: num(act.n, 0, 1e9, 0) }, fx: { k: typeof fx.k === 'string' ? fx.k.slice(0, 20) : '', n: num(fx.n, 0, 1e9, 0), on: fx.on === true },
-    heart: num(g.heart, 0, 1e9, 0), bk: Number.isInteger(g.bk) && BOOKS[g.bk] ? g.bk : -1,
+    pj: g.pj === true, heart: num(g.heart, 0, 1e9, 0), bk: Number.isInteger(g.bk) && BOOKS[g.bk] ? g.bk : -1,
     show: { i: Number.isInteger(show.i) && BOOKS[show.i] ? show.i : -1, n: num(show.n, 0, 1e9, 0) }, q: { i: Number.isInteger(q.i) && (QUESTIONS[q.i] || SILLY[q.i - 100]) ? q.i : -1, n: num(q.n, 0, 1e9, 0) } };
 }
 function onPeers(list) {

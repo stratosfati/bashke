@@ -17,7 +17,7 @@ SC.home_kitchen = { name: 'Kitchen', city: 'home', kind: 'room', w: 7, h: 6, flo
 SC.home_bed = { starry: true, name: 'Bedroom', city: 'home', kind: 'room', w: 7, h: 6, floor: 'herring', wallc: 'blush', editable: true, spawn: [2, 4],
   deco: [{ kind: 'window', wall: 'R', at: 1, span: 2, view: 'garden' }, { kind: 'door', wall: 'L', at: 1, to: 'home_living', label: 'Living room' }, { kind: 'door', wall: 'L', at: 4, to: 'home_bath', label: 'Bathroom' }, { kind: 'lights', wall: 'R' }],
   props: [P('bed', 3, 0, { c: '#B7283A' }), P('lamp', 5, 0), P('rug', 2, 3, { c: '#E8A0B0' }), P('desk', 4, 4), P('chair', 4, 3), P('plant', 6, 5), P('lowshelf', 0, 2, { r: 1 })],
-  acts: [['sleep', 'Lie down and look at the stars'], ['read', 'Read in bed'], ['postit', 'Leave a note on the table'], ['light', 'Lights on or off'], ['build', 'Rearrange the room']] };
+  acts: [['pj', 'Pyjamas on or off'], ['sleep', 'Lie down and look at the stars'], ['read', 'Read in bed'], ['postit', 'Leave a note on the table'], ['light', 'Lights on or off'], ['build', 'Rearrange the room']] };
 SC.home_bath = { name: 'Bathroom', city: 'home', kind: 'room', w: 6, h: 5, floor: 'mint', wallc: 'tile', editable: true, spawn: [2, 3],
   deco: [{ kind: 'window', wall: 'R', at: 4, view: 'garden' }, { kind: 'door', wall: 'L', at: 2, to: 'home_bed', label: 'Bedroom' }],
   props: [P('bathtub', 2, 0), P('basin', 0, 0), P('towel', 5, 2), P('plant', 5, 4), P('candles', 4, 0)],

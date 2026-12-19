@@ -135,7 +135,7 @@ function drawSprite(who, frame, sx, sy, isMe, t) {
   const sit = frame === 'sit' || frame === 'sithappy', top = sit ? sy - 39 : sy - 47;
   if (!sit) { cx.fillStyle = 'rgba(0,0,0,.18)'; cx.beginPath(); cx.ellipse(sx, sy, 8, 3, 0, 0, 7); cx.fill(); }
   cx.drawImage(img, Math.round(sx - 16), Math.round(top));
-  if (isMe) { const ay = top - 4 + Math.round(Math.sin(t * 4)); R(sx - 2, ay, 5, 1, COL[who]); R(sx - 1, ay + 1, 3, 1, COL[who]); R(sx, ay + 2, 1, 1, COL[who]); }
+  const cw = COL[who.replace('_pj', '')]; if (isMe) { const ay = top - 4 + Math.round(Math.sin(t * 4)); R(sx - 2, ay, 5, 1, cw); R(sx - 1, ay + 1, 3, 1, cw); R(sx, ay + 2, 1, 1, cw); }
 }
 let LABELS = [];
 function nameTag(text, sx, sy, bg = 'rgba(13,18,48,.6)', fg = '#fff', screen = false, go = '') { const k = screen ? 1 : cam.z; LABELS.push({ text, x: sx * k, y: sy * k, bg, fg, go }); }
@@ -231,8 +231,9 @@ function draw(t) {
     ents.forEach((e, i) => {
       list.push({ key: e.c.pose === 'sit' ? seatDepth(sc, e.gx, e.gy) : e.gx + e.gy + .05, f: () => {
         const bedP = typeof lyingOn === 'function' ? lyingOn(e.c, sc) : null;
-        if (bedP) { drawLying(e.c.who, e.sx, e.sy, e.isMe, t, bedP, fr[i]); return; }
-        drawSprite(e.c.who, fr[i], e.sx, e.sy, e.isMe, t);
+        const skin = typeof skinOf === 'function' ? skinOf(e.c) : e.c.who;
+        if (bedP) { drawLying(skin, e.sx, e.sy, e.isMe, t, bedP, fr[i]); return; }
+        drawSprite(skin, fr[i], e.sx, e.sy, e.isMe, t);
         if (e.c.pose === 'sit' && (fr[i] === 'sit' || fr[i] === 'sithappy')) seatFront(sc, e, t);
         if ((fx === 'read' || fx === 'readbook' || fx === 'couch' || fx === 'study') && e.c.pose === 'sit') { R(e.sx - 5, e.sy - 10, 10, 6, '#F7F2E6'); R(e.sx - 1, e.sy - 10, 1, 6, '#C9BFA8'); R(e.sx - 6, e.sy - 5, 12, 1, e.c.who === 'une' ? '#3D58B0' : '#B7283A'); }
         if (fx === 'brush' && e.c.pose === 'stand') { R(e.sx + 2, e.sy - 32, 6, 1, '#8FA9CF'); if (Math.floor(t * 4) % 2) R(e.sx - 1, e.sy - 30, 3, 1, '#fff'); }
