@@ -137,7 +137,7 @@ function updStatus() {
   let s;
   if (remote) { const n = pName({ ...remote, real: true }); s = sameScene(remote) ? n + ' is here with you' : n + ' is in ' + CITY_NAME[cityOf(remote.scene)] + ': ' + SC[remote.scene].name; }
   else if (!room) s = NET.reason === 'nokey' ? 'Just you here. Make your world (Me → Change character) to play together.' : 'Playing on this device only';
-  else if (dupe) s = 'Someone else picked the same character. Open "Me" to switch.';
+  else if (dupe) s = NAME[me.who] + ' is open on two phones at once. Close one of them.';
   else s = conn ? 'Waiting for ' + (me.who ? NAME[other(me.who)] : 'the other one') + '…' : 'Connecting…';
   st.textContent = s;
   const w = weather; $('wx').textContent = w ? ['paris', 'munster', 'prishtina'].filter(c => w[c]).map(c => CITY_NAME[c] + ' ' + Math.round(w[c].t) + '° ' + w[c].cond).join(' · ') : '';
