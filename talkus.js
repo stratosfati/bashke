@@ -51,3 +51,5 @@ function fillMsgs() {
 
 /* without a shared world, messages stay on this phone */
 setTimeout(() => { if (!db) { const arr = lsGet('b4_chat', []); msgFirst = true; gotMsgs(arr); } updMsgBadge(); }, 300);
+
+if (typeof EARLY !== 'undefined' && EARLY.chat) { gotMsgs(EARLY.chat); delete EARLY.chat; }

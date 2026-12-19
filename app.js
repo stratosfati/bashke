@@ -156,6 +156,8 @@ function updStatus() {
 /* ---------- shared data (db) ---------- */
 function lsGet(k, d) { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch (e) { return d; } }
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+/* data that arrives before the part of the game that shows it has loaded waits here */
+const EARLY = {};
 const local = { things: lsGet('b4_things', []), notes: lsGet('b4_notes', []), journal: lsGet('b4_journal', []), mail: lsGet('b4_mail', []) };
 things = local.things; notesMine = local.notes; journal = local.journal; mail = local.mail;
 async function dbAdd(col, item, localKey) {
@@ -193,8 +195,9 @@ function saveLayout(id) { const L = layouts[id]; if (db) db.doc('layout/' + id).
   if (db) {
     const watch = (col, fn) => db.collection(col).onSnapshot(s => { fn(s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.at || 0) - (b.at || 0))); rerender(); }, () => {});
     watch('things', v => (things = v));
-    watch('chat', v => { if (typeof gotMsgs === 'function') gotMsgs(v); });
+    watch('chat', v => { if (typeof gotMsgs === 'function') gotMsgs(v); else EARLY.chat = v; });
     watch('notes', v => (notesShared = v));
+    watch('postits', v => { if (typeof gotPostits === 'function') gotPostits(v); else EARLY.postits = v; });
     watch('journal', v => (journal = v));
     watch('mail', v => { const before = mail.filter(m => m.to === me.who && !m.read).length; mail = v; const now = mail.filter(m => m.to === me.who && !m.read).length; if (now > before && me.who) toast('You have a new letter. Pick it up from the mailbox at home.'); });
     if (myId) watch('data/users/' + myId, v => (notesMine = v));
