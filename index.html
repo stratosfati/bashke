@@ -91,7 +91,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </style>
 <div class="wrap">
 <main>
-  <header><h1>Bash<span>kë</span></h1><span class="wx" id="wx"></span><span class="ver">v37</span></header>
+  <header><h1>Bash<span>kë</span></h1><span class="wx" id="wx"></span><span class="ver">v38</span></header>
   <div class="case">
     <div class="screen">
       <canvas id="cv" width="320" height="240" aria-label="Game world: tap to walk, tap people, furniture and shelves to use them"></canvas><div class="labels" id="labels" aria-hidden="true"></div>
@@ -389,30 +389,30 @@ body.riso.phone .status span#status{background:#FBF7EC;color:#231F1C;border:1.5p
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="config.js?v=37"></script>
-<script src="net.js?v=37"></script>
-<script src="sprites.js?v=37"></script>
-<script src="iso.js?v=37"></script>
-<script src="books.js?v=37"></script>
-<script src="food.js?v=37"></script>
-<script src="icons.js?v=37"></script>
-<script src="people.js?v=37"></script>
-<script src="talk.js?v=37"></script>
-<script src="world.js?v=37"></script>
-<script src="props.js?v=37"></script>
-<script src="app.js?v=37"></script>
-<script src="riso.js?v=37"></script>
-<script src="engine.js?v=37"></script>
-<script src="panels.js?v=37"></script>
-<script src="games.js?v=37"></script>
-<script src="talkus.js?v=37"></script>
-<script src="chores.js?v=37"></script>
-<script src="bedside.js?v=37"></script>
-<script src="studio.js?v=37"></script>
-<script src="pyjamas.js?v=37"></script>
-<script src="music.js?v=37"></script>
+<script src="config.js?v=38"></script>
+<script src="net.js?v=38"></script>
+<script src="sprites.js?v=38"></script>
+<script src="iso.js?v=38"></script>
+<script src="books.js?v=38"></script>
+<script src="food.js?v=38"></script>
+<script src="icons.js?v=38"></script>
+<script src="people.js?v=38"></script>
+<script src="talk.js?v=38"></script>
+<script src="world.js?v=38"></script>
+<script src="props.js?v=38"></script>
+<script src="app.js?v=38"></script>
+<script src="riso.js?v=38"></script>
+<script src="engine.js?v=38"></script>
+<script src="panels.js?v=38"></script>
+<script src="games.js?v=38"></script>
+<script src="talkus.js?v=38"></script>
+<script src="chores.js?v=38"></script>
+<script src="bedside.js?v=38"></script>
+<script src="studio.js?v=38"></script>
+<script src="pyjamas.js?v=38"></script>
+<script src="music.js?v=38"></script>
 <script>
-const BASHKE_VERSION = 37;
+const BASHKE_VERSION = 38;
 (function () {
   try { const ts = localStorage.getItem('bashke_ts'); if (ts && ts !== 'm') document.body.classList.add('ts-' + ts); } catch (e) {}
   const el = document.getElementById('worldNote');
@@ -423,6 +423,27 @@ const BASHKE_VERSION = 37;
     document.getElementById('newWorld').onclick = () => { if (confirm('Start a new, empty world? Your current one stays where it is, but you would need its link to go back.')) NET.newRoom(); };
   }
   else el.innerHTML = NET.reason === 'config' ? 'Playing on this device only. To be together live, add your Firebase settings to config.js (see the README).' : 'You seem to be offline, so you are playing on this device only.';
+  /* auto-update: whenever the app is opened or you come back to it, check for a newer version and switch to it by itself */
+  let updating = false;
+  const busyTyping = () => { const a = document.activeElement; if (a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type !== 'button')) && a.value) return true; return [...document.querySelectorAll('#dBody textarea, #dBody input[type=text], #chatIn')].some(x => x.value && x.value.trim()); };
+  async function checkForUpdate(why) {
+    if (updating || (location.protocol !== 'https:' && location.hostname !== 'localhost')) return;
+    try {
+      const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
+      const v = (await r.json()).version; if (!(v > BASHKE_VERSION)) return;
+      if (busyTyping()) { setTimeout(() => checkForUpdate('later'), 20000); return; }
+      try { const last = JSON.parse(sessionStorage.getItem('bashke_upd') || 'null'); if (last && last.v === v && Date.now() - last.at < 3 * 60e3) return; sessionStorage.setItem('bashke_upd', JSON.stringify({ v, at: Date.now() })); } catch (e) {}
+      updating = true;
+      const t = document.getElementById('toast'); if (t) t.textContent = '✨ Getting the newest version…';
+      try { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(x => x.update().catch(() => {}))); const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch (e) {}
+      setTimeout(() => location.replace(location.pathname + '?v=' + v + location.hash), 600);
+    } catch (e) {}
+  }
+  checkForUpdate('open');
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkForUpdate('back'); });
+  addEventListener('focus', () => checkForUpdate('focus'));
+  addEventListener('pageshow', e => { if (e.persisted) checkForUpdate('back'); });
+  setInterval(() => { if (!document.hidden) checkForUpdate('timer'); }, 5 * 60e3);
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     const had = !!navigator.serviceWorker.controller; let reloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !reloaded) { reloaded = true; location.reload(); } });
