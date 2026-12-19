@@ -91,7 +91,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </style>
 <div class="wrap">
 <main>
-  <header><h1>Bash<span>kë</span></h1><span class="wx" id="wx"></span><span class="ver">v34</span></header>
+  <header><h1>Bash<span>kë</span></h1><span class="wx" id="wx"></span><span class="ver">v35</span></header>
   <div class="case">
     <div class="screen">
       <canvas id="cv" width="320" height="240" aria-label="Game world: tap to walk, tap people, furniture and shelves to use them"></canvas><div class="labels" id="labels" aria-hidden="true"></div>
@@ -210,8 +210,13 @@ textarea{width:100%;resize:vertical;font-family:Lora,Georgia,serif}
 .ytbox[hidden]{display:none}.ytbar{display:flex;align-items:center;gap:6px;color:#F3EBDD;font-size:13px;padding:0 2px 6px}
 .ytbar span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.ytbar button{background:#2C4596;border:0;border-radius:6px;color:#fff;min-width:32px;min-height:32px}
 .ytwrap{aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000}.ytbox.mini .ytwrap{height:0;aspect-ratio:auto}
+html.phone .ytbox{right:10px;bottom:auto;top:calc(env(safe-area-inset-top) + 110px);width:min(220px,60vw)}
+.ytbar{touch-action:none;cursor:grab;user-select:none;font:600 14px Jost,system-ui,sans-serif}.ytbar .grip{opacity:.6;font-size:16px}.ytbar .note{display:none;color:#FFD58A}
+.ytbox.dragging{opacity:.85}.ytbox.dragging .ytbar{cursor:grabbing}
+html.phone .ytbox.mini,.ytbox.mini{width:auto;max-width:70vw;border-radius:999px;padding:4px 6px}.ytbox.mini .ytbar{padding:0}.ytbox.mini .note{display:inline}.ytbox.mini .ytwrap{height:1px;opacity:0;margin:0}
+.ytbar button{min-width:36px;min-height:36px;font-size:16px}
 </style>
-<div class="ytbox" id="ytBox" hidden><div class="ytbar"><span id="ytTitleBar"></span><button id="ytMin" aria-label="Hide or show the video">–</button><button id="ytClose" aria-label="Stop listening">×</button></div><div class="ytwrap"><div id="ytFrame"></div></div></div>
+<div class="ytbox" id="ytBox" hidden><div class="ytbar" id="ytBar"><span class="grip" aria-hidden="true">⠿</span><span class="note" aria-hidden="true">♪</span><span id="ytTitleBar"></span><button id="ytMin" aria-label="Make the video small or big">▁</button><button id="ytClose" aria-label="Stop listening">×</button></div><div class="ytwrap"><div id="ytFrame"></div></div></div>
 <div class="pickov" id="pick" hidden>
   <div class="card2">
     <h2>Who are you?</h2>
@@ -381,29 +386,29 @@ body.riso.phone .status span#status{background:#FBF7EC;color:#231F1C;border:1.5p
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="config.js?v=34"></script>
-<script src="net.js?v=34"></script>
-<script src="sprites.js?v=34"></script>
-<script src="iso.js?v=34"></script>
-<script src="books.js?v=34"></script>
-<script src="food.js?v=34"></script>
-<script src="icons.js?v=34"></script>
-<script src="people.js?v=34"></script>
-<script src="talk.js?v=34"></script>
-<script src="world.js?v=34"></script>
-<script src="props.js?v=34"></script>
-<script src="app.js?v=34"></script>
-<script src="riso.js?v=34"></script>
-<script src="engine.js?v=34"></script>
-<script src="panels.js?v=34"></script>
-<script src="games.js?v=34"></script>
-<script src="talkus.js?v=34"></script>
-<script src="chores.js?v=34"></script>
-<script src="bedside.js?v=34"></script>
-<script src="studio.js?v=34"></script>
-<script src="music.js?v=34"></script>
+<script src="config.js?v=35"></script>
+<script src="net.js?v=35"></script>
+<script src="sprites.js?v=35"></script>
+<script src="iso.js?v=35"></script>
+<script src="books.js?v=35"></script>
+<script src="food.js?v=35"></script>
+<script src="icons.js?v=35"></script>
+<script src="people.js?v=35"></script>
+<script src="talk.js?v=35"></script>
+<script src="world.js?v=35"></script>
+<script src="props.js?v=35"></script>
+<script src="app.js?v=35"></script>
+<script src="riso.js?v=35"></script>
+<script src="engine.js?v=35"></script>
+<script src="panels.js?v=35"></script>
+<script src="games.js?v=35"></script>
+<script src="talkus.js?v=35"></script>
+<script src="chores.js?v=35"></script>
+<script src="bedside.js?v=35"></script>
+<script src="studio.js?v=35"></script>
+<script src="music.js?v=35"></script>
 <script>
-const BASHKE_VERSION = 34;
+const BASHKE_VERSION = 35;
 (function () {
   try { const ts = localStorage.getItem('bashke_ts'); if (ts && ts !== 'm') document.body.classList.add('ts-' + ts); } catch (e) {}
   const el = document.getElementById('worldNote');

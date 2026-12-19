@@ -30,7 +30,7 @@ function ytLoadApi() {
 async function ytPlay(m) {
   const id = ytId(m.url); if (!id) return;
   const start = Math.max(0, (Date.now() - m.at) / 1000);
-  $('ytBox').hidden = false; $('ytTitleBar').textContent = m.title || 'From YouTube'; ytJoined = true; ytCur = m.at;
+  $('ytBox').hidden = false; $('ytTitleBar').textContent = m.title || 'From YouTube'; setTimeout(keepYtOnScreen, 50); ytJoined = true; ytCur = m.at;
   await ytLoadApi();
   if (!ytPlayer) {
     ytPlayer = new YT.Player('ytFrame', { width: '100%', height: '100%', videoId: id, playerVars: { start: Math.floor(start), autoplay: 1, playsinline: 1, rel: 0 },
@@ -104,4 +104,18 @@ $('dBody').addEventListener('click', e => {
 });
 
 $('ytClose').addEventListener('click', () => { ytStop(); uiDirty = true; });
-$('ytMin').addEventListener('click', () => $('ytBox').classList.toggle('mini'));
+$('ytMin').addEventListener('click', () => { const b = $('ytBox'); b.classList.toggle('mini'); $('ytMin').textContent = b.classList.contains('mini') ? '▢' : '▁'; try { localStorage.setItem('bashke_ytmini', b.classList.contains('mini') ? '1' : ''); } catch (e) {} keepYtOnScreen(); });
+/* the music window can be dragged anywhere by its top bar, and remembers where you left it */
+function keepYtOnScreen() {
+  const b = $('ytBox'); if (b.hidden || !b.style.left) return; const r = b.getBoundingClientRect();
+  b.style.left = Math.max(4, Math.min(innerWidth - r.width - 4, r.left)) + 'px'; b.style.top = Math.max(4, Math.min(innerHeight - r.height - 4, r.top)) + 'px';
+}
+(function () {
+  const b = $('ytBox'), bar = $('ytBar'); let drag = null;
+  try { const s = JSON.parse(localStorage.getItem('bashke_ytpos') || 'null'); if (s) { b.style.left = s[0] + 'px'; b.style.top = s[1] + 'px'; b.style.right = 'auto'; b.style.bottom = 'auto'; } if (localStorage.getItem('bashke_ytmini')) { b.classList.add('mini'); $('ytMin').textContent = '▢'; } } catch (e) {}
+  bar.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; const r = b.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, id: e.pointerId }; bar.setPointerCapture(e.pointerId); b.classList.add('dragging'); e.preventDefault(); e.stopPropagation(); });
+  bar.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const r = b.getBoundingClientRect(); b.style.right = 'auto'; b.style.bottom = 'auto'; b.style.left = Math.max(4, Math.min(innerWidth - r.width - 4, e.clientX - drag.dx)) + 'px'; b.style.top = Math.max(4, Math.min(innerHeight - r.height - 4, e.clientY - drag.dy)) + 'px'; e.preventDefault(); });
+  const end = e => { if (!drag) return; drag = null; b.classList.remove('dragging'); try { localStorage.setItem('bashke_ytpos', JSON.stringify([parseFloat(b.style.left) || 0, parseFloat(b.style.top) || 0])); } catch (err) {} };
+  bar.addEventListener('pointerup', end); bar.addEventListener('pointercancel', end);
+  addEventListener('resize', keepYtOnScreen);
+})();

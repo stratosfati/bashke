@@ -12,7 +12,7 @@ const lyingOn = (c, sc = S) => c.pose === 'sit' && (() => { const p = typeof sea
 /* draw only the head on the pillow, then the duvet edge over the chin */
 function drawLying(who, sx, sy, isMe, t, bedP, frame) {
   const img = IM[who] && IM[who][frame === 'sithappy' ? 'happy' : 'idle']; if (!img || !img.complete) return;
-  const crop = who === 'ajo' ? 23 : 21, hy = sy - crop + 4; cx.drawImage(img, 0, 0, 32, crop, Math.round(sx - 16), Math.round(hy), 32, crop);
+  const crop = who === 'ajo' ? 23 : 21, hy = sy - crop - (who === 'ajo' ? 2 : 0); cx.drawImage(img, 0, 0, 32, crop, Math.round(sx - 16), Math.round(hy), 32, crop);
   const P = bedP && PROPS[bedP.t]; if (P) { cx.save(); cx.beginPath(); cx.rect(sx - 24, sy - 2, 48, 30); cx.clip(); try { (P.front || P.draw)(bedP, t); } catch (e) {} cx.restore(); }
   if (isMe) { const ay = hy - 5 + Math.round(Math.sin(t * 4)); R(sx - 2, ay, 5, 1, COL[who]); R(sx - 1, ay + 1, 3, 1, COL[who]); R(sx, ay + 2, 1, 1, COL[who]); }
   if (!lightOn() && Math.floor(t * .7) % 3 === 0) { cx.fillStyle = 'rgba(255,255,255,.75)'; cx.font = '6px sans-serif'; cx.fillText('z', sx + 9, hy + 2 - (t * 4 % 4)); }

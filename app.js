@@ -69,9 +69,19 @@ function seatsOf(types) {
   S.props.forEach((p, pi) => { const P = PROPS[p.t]; if (!P.sit || (types && !types.includes(p.t))) return; P.sit.forEach(([a, b], si) => out.push({ x: p.x + (p.r ? b : a), y: p.y + (p.r ? a : b), z: P.seatZ || 6, key: pi + ':' + si })); });
   return out;
 }
+/* where the other one is sitting (or about to sit), so two people never share one seat */
+function othersSeats(c) {
+  const out = [], add = o => { if (!o || o === c) return; if (o.pendingSeat) out.push(o.pendingSeat); else if (o.pose === 'sit') out.push({ x: o.x, y: o.y }); };
+  add(c === me ? null : me);
+  const p = typeof partner === 'function' ? partner() : null;
+  if (p && sameScene(p)) { if (p.real && remote) { if (remote.pose === 'sit') out.push({ x: remote.x, y: remote.y }); } else add(bot); }
+  return out;
+}
+const seatTaken = (s, c) => othersSeats(c).some(o => Math.hypot(o.x - s.x, o.y - s.y) < .35);
 function takeSeat(c, types, idx) {
   let seats = seatsOf(types); if (!seats.length && types) seats = seatsOf(null); let s;
   if (seats.length) { s = seats[Math.min(idx, seats.length - 1)]; if (seats.length > 1 && idx >= seats.length) s = seats[idx % seats.length]; }
+  if (s && seatTaken(s, c)) { const free = seats.filter(q => !seatTaken(q, c)).sort((a, b) => Math.hypot(a.x - s.x, a.y - s.y) - Math.hypot(b.x - s.x, b.y - s.y))[0]; if (free) s = free; }
   if (!s) { c.pose = 'sit'; c.sz = 0; c.path = []; return; }
   c.pendingSeat = s; walkTo(c, ...seatApproach(s));
 }

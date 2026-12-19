@@ -14,7 +14,7 @@ SC.home_kitchen = { name: 'Kitchen', city: 'home', kind: 'room', w: 7, h: 6, flo
   deco: [{ kind: 'window', wall: 'R', at: 3, span: 2, view: 'garden' }, { kind: 'door', wall: 'L', at: 3, to: 'home_living', label: 'Living room' }],
   props: [P('fridge', 0, 0), P('counter', 1, 0), P('stove', 2, 0), P('sink', 3, 0), P('counter', 4, 0), P('coffeemaker', 5, 0), P('cupboard', 6, 0), P('table', 3, 3), P('chair', 2, 3, { r: 1 }), P('chair', 3, 2), P('plant', 6, 5), P('kilim', 2, 2, { c: '#C51F2F' })],
   acts: [['coffee', 'Make coffee or tea'], ['cook', 'Cook together'], ['fridge', 'What we have at home'], ['table', 'Choose cups and plates'], ['eat', 'Sit down and eat'], ['build', 'Rearrange the room']] };
-SC.home_bed = { name: 'Bedroom', city: 'home', kind: 'room', w: 7, h: 6, floor: 'herring', wallc: 'blush', editable: true, spawn: [2, 4],
+SC.home_bed = { starry: true, name: 'Bedroom', city: 'home', kind: 'room', w: 7, h: 6, floor: 'herring', wallc: 'blush', editable: true, spawn: [2, 4],
   deco: [{ kind: 'window', wall: 'R', at: 1, span: 2, view: 'garden' }, { kind: 'door', wall: 'L', at: 1, to: 'home_living', label: 'Living room' }, { kind: 'door', wall: 'L', at: 4, to: 'home_bath', label: 'Bathroom' }, { kind: 'lights', wall: 'R' }],
   props: [P('bed', 3, 0, { c: '#B7283A' }), P('lamp', 5, 0), P('rug', 2, 3, { c: '#E8A0B0' }), P('desk', 4, 4), P('chair', 4, 3), P('plant', 6, 5), P('lowshelf', 0, 2, { r: 1 })],
   acts: [['sleep', 'Lie down and look at the stars'], ['read', 'Read in bed'], ['postit', 'Leave a note on the table'], ['light', 'Lights on or off'], ['build', 'Rearrange the room']] };

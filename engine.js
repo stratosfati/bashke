@@ -43,7 +43,29 @@ function drawWalls(sc, t) {
     wallQuad('R', 0, sc.w, 0, 4, shade(c, -.3)); wallQuad('L', 0, sc.h, 0, 4, shade(c, -.35));
   }
   poly([iso(0, 0, WH), iso(sc.w, 0, WH), iso(sc.w, 0, WH + 3), iso(0, 0, WH + 3)], shade(c, -.4)); poly([iso(0, 0, WH), iso(0, sc.h, WH), iso(0, sc.h, WH + 3), iso(0, 0, WH + 3)], shade(c, -.45));
+  const stars = sc.starry && viewScene === me.scene && typeof lightOn === 'function' && !lightOn();
+  if (stars) starrySky(sc);
   for (const d of sc.deco || []) drawDeco(sc, d, t);
+  if (stars) starryWalls(sc, t);
+}
+function starrySky(sc) {
+  wallQuad('R', 0, sc.w, 0, WH, '#2E1654'); wallQuad('L', 0, sc.h, 0, WH, '#241046');
+  const neb = [['R', .25, 46, 'rgba(255,120,200,.28)'], ['R', .62, 30, 'rgba(170,110,255,.3)'], ['L', .45, 40, 'rgba(210,120,255,.26)'], ['L', .8, 52, 'rgba(255,140,210,.24)']];
+  for (const [W, f, z, c] of neb) { const n = W === 'R' ? sc.w : sc.h; const [x, y] = W === 'R' ? iso(f * n, 0, z) : iso(0, f * n, z); glow(x, y, 52, c); }
+}
+/* lights off in the bedroom: the walls turn into a soft pink and purple night sky */
+function starryWalls(sc, t) {
+  const cols = ['#FF9AD5', '#D9B8FF', '#F4E6FF', '#FFC1E3', '#B58CFF'];
+  for (let k = 0; k < 120; k++) {
+    const W = k % 2 ? 'R' : 'L', n = W === 'R' ? sc.w : sc.h, a = .05 + rnd(k * 3.7 + 1) * (n - .1), z = 6 + rnd(k * 5.3 + 2) * (WH - 12);
+    if (sc.deco && sc.deco.some(d => d.wall === W && (d.kind === 'window' || d.kind === 'door') && a > d.at - .05 && a < d.at + (d.span || 1) + .05)) continue;
+    const tw = .45 + .55 * Math.sin(t * (1 + rnd(k) * 2.2) + k * 1.7), [x, y] = W === 'R' ? iso(a, 0, z) : iso(0, a, z), c = cols[k % cols.length];
+    cx.globalAlpha = Math.max(.25, tw); R(x, y, k % 4 ? 1 : 2, k % 4 ? 1 : 2, c);
+    if (k % 7 === 0) { R(x - 1, y, 3, 1, c); R(x, y - 1, 1, 3, c); glow(x + .5, y + .5, 5, 'rgba(255,190,240,.35)'); }
+    cx.globalAlpha = 1;
+  }
+  // now and then a shooting star
+  const ph = (t % 11) / 1.2; if (ph < 1) { const [x0, y0] = iso(sc.w * (.2 + ph * .6), 0, WH - 8 - ph * 14); for (let i = 0; i < 6; i++) R(x0 - i * 2, y0 - i, 1, 1, `rgba(255,220,250,${1 - i / 6})`); }
 }
 const SHELF_SIGNS = ['DEU', 'ITA', '中国', '日本', '한국', 'ALB', 'TÜR', 'IND', 'MEX'];
 const SHELF_SECS = ['german', 'italian', 'chinese', 'japanese', 'korean', 'albanian', 'turkish', 'indian', 'mexican'];
@@ -223,7 +245,7 @@ function draw(t) {
   // couple extras
   if (couple === 'kiss') { const mid = (ents[0].sx + ents[1].sx) / 2, top = Math.min(ents[0].sy, ents[1].sy) - 52; heart(mid - 3, top - Math.round(((t - anim.t0) * 6) % 8)); }
   list.forEach(d => d.late && d.late());
-  if (typeof lightOn === 'function' && viewScene === me.scene && sc.city === 'home' && !lightOn()) { cx.save(); cx.setTransform(RS, 0, 0, RS, 0, 0); cx.fillStyle = 'rgba(8,10,36,.55)'; cx.fillRect(0, 0, LW, LH); cx.restore(); }
+  if (typeof lightOn === 'function' && viewScene === me.scene && sc.city === 'home' && !lightOn()) { cx.save(); cx.setTransform(RS, 0, 0, RS, 0, 0); cx.fillStyle = sc.starry ? 'rgba(16,8,40,.38)' : 'rgba(8,10,36,.55)'; cx.fillRect(0, 0, LW, LH); cx.restore(); }
   if (typeof myNewPostits === 'function' && viewScene === me.scene && me.who && myNewPostits().length) for (const p of sc.props) if (p.t === 'desk' && sc.city === 'home') { const [sx, sy] = iso(p.x + 1, p.y + .5, 30); nameTag('📝 a note for you', sx, sy - 6, 'rgba(47,94,70,.92)', '#fff'); }
   if (typeof choreSigns === 'function') choreSigns();
   // name tags for the two of you
@@ -299,7 +321,7 @@ cv.addEventListener('pointerdown', e => {
       if (h.p.t === 'desk' && S.city === 'home' && viewScene === me.scene && typeof postitsHere === 'function') { openDrawer('postit'); return; }
       { const ch = typeof choreForProp === 'function' && viewScene === me.scene ? choreForProp(h.p.t) : null; if (ch) { doChore(ch.id); return; } }
       if (P.act) { propAct(P.act, h.p); return; }
-      if (P.sit) { standUp(); me.leftSeat = false; const [w, d] = dims(h.p); const spots = P.sit.map(([a, b]) => ({ x: h.p.x + (h.p.r ? b : a), y: h.p.y + (h.p.r ? a : b), z: P.seatZ })); const [gx, gy] = screenToGrid(x, y); spots.sort((a, b) => Math.hypot(a.x - gx, a.y - gy) - Math.hypot(b.x - gx, b.y - gy)); me.pendingSeat = spots[0]; walkTo(me, ...seatApproach(spots[0])); return; }
+      if (P.sit) { standUp(); me.leftSeat = false; const [w, d] = dims(h.p); const spots = P.sit.map(([a, b]) => ({ x: h.p.x + (h.p.r ? b : a), y: h.p.y + (h.p.r ? a : b), z: P.seatZ })); const [gx, gy] = screenToGrid(x, y); spots.sort((a, b) => Math.hypot(a.x - gx, a.y - gy) - Math.hypot(b.x - gx, b.y - gy)); const spot = spots.find(s => !seatTaken(s, me)) || spots[0]; me.pendingSeat = spot; walkTo(me, ...seatApproach(spot)); return; }
     }
   }
   const [gx, gy] = screenToGrid(x, y + 6);
