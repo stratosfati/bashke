@@ -171,13 +171,13 @@ async function saveNote() {
 /* ---------- me / settings ---------- */
 RENDER.me = () => {
   head('Me', me.who ? 'You are playing as ' + NAME[me.who] + '.' : '');
-  body(`<div id="installBox"></div><div class="row"><button class="btn" data-x="switch">Change character or nickname</button><button class="btn" data-x="bot">Practice partner: ${botOn ? 'on' : 'off'}</button></div>
+  body(`<div id="installBox"></div><div class="row"><button class="btn" data-x="switch">${NET.as ? 'Change nickname' : 'Change character or nickname'}</button><button class="btn" data-x="bot">Practice partner: ${botOn ? 'on' : 'off'}</button></div>
   <p class="small">The practice partner keeps you company when the other one isn\u2019t online, so you can try everything alone.</p>
   <h4>Camera</h4><div class="tabs"><button class="chip ${camMode !== 'close' ? 'on' : ''}" data-cam="still">Still (the place stays put)</button><button class="chip ${camMode === 'close' ? 'on' : ''}" data-cam="close">Close-up (moves gently)</button></div>
   <h4>Text size</h4><div class="textsize">${[['m', 'Normal'], ['l', 'Big'], ['xl', 'Bigger']].map(([k, l]) => `<button class="chip ${(document.body.classList.contains('ts-' + k) || (k === 'm' && !/ts-l|ts-xl/.test(document.body.className))) ? 'on' : ''}" data-ts="${k}">${l}</button>`).join('')}</div>
   <h4>Look</h4><div class="tabs"><button class="chip ${look === 'riso' ? 'on' : ''}" data-look="riso">Drawn comic</button><button class="chip ${look === 'pixel' ? 'on' : ''}" data-look="pixel">Pixel</button></div>
   <h4>Weather</h4><p class="small">${weather ? 'Real weather from ' + when(weather.at) + '. It updates while you play.' : 'The game shows the real weather in Paris, Münster and Prishtina.'}</p><div class="row"><button class="btn" data-x="wx">Check the weather now</button></div>
-  <h4>Playing together</h4><p class="small">${NET.ok ? 'Only someone with your private link can come into your world. To give it to ' + esc(otherName()) + ', copy the link below and send it to her privately. She opens it once, then adds it to her home screen. Never post it anywhere public.' : 'Right now you are playing on this device only.'}</p>${NET.ok ? '<div class="row"><button class="btn love" data-x="copylink">Copy our private link</button></div>' : ''}<p class="small"></p>
+  <h4>Playing together</h4><p class="small">${NET.ok ? 'You each have your own private link: yours always opens as ' + esc(NAME[me.who] || 'you') + ', and ' + esc(otherName()) + '\u2019s always opens as ' + esc(otherName()) + '. Same world for both. Send hers only to her, privately.' : 'Right now you are playing on this device only.'}</p>${NET.ok ? '<div class="row"><button class="btn love" data-x="copylink">Copy ' + esc(otherName()) + '\u2019s link</button><button class="btn" data-x="copymine">Copy my link</button></div>' : ''}
   <h4>Version</h4><p class="small">Bashkë version ${typeof BASHKE_VERSION !== 'undefined' ? BASHKE_VERSION : ''}. Updates arrive on their own when you open the app. If something looks old, tap the button.</p><p class="small muted">Screen: ${innerWidth}×${innerHeight} · ${document.documentElement.classList.contains('phone') ? 'phone layout' : 'computer layout'}</p><div class="row"><button class="btn" data-x="update">Get the newest version</button></div>
   <h4>House rules</h4><p class="small">This is a kind place. The people in the city are written to be warm and respectful to everyone, and never hateful.</p>`);
   fillInstall();
@@ -440,7 +440,7 @@ $('dBody').addEventListener('click', async e => {
   else if (d.cam) { camMode = d.cam; save(); uiDirty = true; RENDER.me(); }
   else if (d.look) { look = d.look; applyLook(); save(); RENDER.me(); }
   else if (d.x === 'install') { if (window.installPrompt) { window.installPrompt.prompt(); window.installPrompt = null; } fillInstall(); }
-  else if (d.x === 'copylink') { try { await navigator.clipboard.writeText(NET.link()); toast('Link copied. Send it only to ' + otherName() + '.'); } catch (err) { prompt('Copy this link:', NET.link()); } }
+  else if (d.x === 'copylink' || d.x === 'copymine') { const w = d.x === 'copylink' ? other(me.who) : me.who, l = NET.link(w); try { await navigator.clipboard.writeText(l); toast(d.x === 'copylink' ? NAME[w] + '\u2019s link copied. Send it only to her.' : 'Your own link copied.'); } catch (err) { prompt('Copy this link:', l); } }
   else if (d.x === 'bot') { botOn = !botOn; save(); RENDER.me(); }
   else if (d.x === 'wx') { toast('Checking the weather…'); await refreshWeather(true); RENDER.me(); }
   // books
@@ -498,15 +498,15 @@ $('dBody').addEventListener('click', async e => {
 
 /* ---------- picker ---------- */
 let pickWho = me.who;
-function showPick() { $('pick').hidden = false; $('nameIn').value = me.name; selPick(me.who); }
+function showPick() { $('pick').hidden = false; $('nameIn').value = me.name; selPick(me.who); const locked = !!NET.as; $('pickUne').hidden = locked && NET.as !== 'une'; $('pickAjo').hidden = locked && NET.as !== 'ajo'; document.querySelector('#pick h2').textContent = locked ? 'Hi, ' + NAME[NET.as] + '!' : 'Who are you?'; }
 function selPick(w) { pickWho = w; $('pickUne').classList.toggle('sel', w === 'une'); $('pickAjo').classList.toggle('sel', w === 'ajo'); }
 $('pickUne').onclick = () => selPick('une'); $('pickAjo').onclick = () => selPick('ajo');
-$('startBtn').onclick = () => { if (!pickWho) { selPick('une'); return; } me.who = pickWho; me.name = $('nameIn').value.trim().slice(0, 16); $('pick').hidden = true; save(); pres(true); onPeers(room ? room.peers() : []); uiDirty = true; updStatus(); };
+$('startBtn').onclick = () => { if (NET.as) pickWho = NET.as; if (!pickWho) { selPick('une'); return; } me.who = pickWho; me.name = $('nameIn').value.trim().slice(0, 16); $('pick').hidden = true; save(); pres(true); onPeers(room ? room.peers() : []); uiDirty = true; updStatus(); };
 
 /* ---------- start ---------- */
 function start(d) {
   applyLook();
-  if (d && d.who && !me.who) me.who = d.who; if (d && SC[d.scene] && SC[d.scene].kind !== 'map') me.scene = d.scene;
+  if (NET.as) me.who = NET.as; else if (d && d.who && !me.who) me.who = d.who; if (d && SC[d.scene] && SC[d.scene].kind !== 'map') me.scene = d.scene;
   viewScene = me.scene; rebuild(); const sp = S.spawn || [3, 4]; const [i, j] = nearestFree(sp[0], sp[1]); me.x = i + .5; me.y = j + .5;
   const [bi, bj] = nearestFree(i + 2, j - 1); bot.x = bi + .5; bot.y = bj + .5;
   if (!me.who) showPick(); uiDirty = true; updStatus(); requestAnimationFrame(loop);

@@ -17,7 +17,7 @@ const libWeek = () => Math.max(0, Math.floor((Date.now() - LAUNCH) / WEEK));
 let camInset = 0;
 let uiDirty = true, drawer = null, drawerArg = null, qIndex = -1, buildMode = null;
 let store = {}; try { store = JSON.parse(localStorage.getItem('bashke4') || '{}'); } catch (e) {}
-const me = { who: store.who || null, name: store.name || '', scene: SC[store.scene] && SC[store.scene].kind !== 'map' ? store.scene : 'home_living', x: 3.5, y: 5.5, path: [], pose: 'stand', sz: 0, hold: false, moving: false,
+const me = { who: (typeof NET !== 'undefined' && NET.as) || store.who || null, name: store.name || '', scene: SC[store.scene] && SC[store.scene].kind !== 'map' ? store.scene : 'home_living', x: 3.5, y: 5.5, path: [], pose: 'stand', sz: 0, hold: false, moving: false,
   act: { k: '', n: 0 }, fx: { k: '', n: 0, on: false }, heart: 0, bk: -1, show: { i: -1, n: 0 }, q: { i: -1, n: 0 }, leftSeat: false };
 let viewScene = me.scene;            // what the screen shows (can be a map while you stay at your place)
 let camMode = store.cam || 'still';

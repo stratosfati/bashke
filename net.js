@@ -5,10 +5,13 @@ const NET = { ok: false, key: null, reason: '' };
 (function () {
   const cfgOk = typeof FIREBASE_CONFIG === 'object' && FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && !/PASTE/i.test(FIREBASE_CONFIG.apiKey) && FIREBASE_CONFIG.databaseURL;
   const fromHash = (location.hash.match(/k=([A-Za-z0-9_-]{20,64})/) || [])[1];
+  const asHash = ((location.hash.match(/as=(rinea|jeta)/i) || [])[1] || '').toLowerCase();
+  if (asHash) try { localStorage.setItem('bashke_as', asHash === 'jeta' ? 'ajo' : 'une'); } catch (e) {}
+  try { NET.as = localStorage.getItem('bashke_as') || null; } catch (e) { NET.as = asHash ? (asHash === 'jeta' ? 'ajo' : 'une') : null; }
   let saved = null; try { saved = localStorage.getItem('bashke_room'); } catch (e) {}
   NET.key = fromHash || saved || null;
   if (fromHash) try { localStorage.setItem('bashke_room', fromHash); } catch (e) {}
-  if (NET.key && !fromHash) { try { history.replaceState(null, '', '#k=' + NET.key); } catch (e) {} }
+  if (NET.key && (!fromHash || !asHash)) { try { history.replaceState(null, '', '#k=' + NET.key + (NET.as ? '&as=' + (NET.as === 'ajo' ? 'jeta' : 'rinea') : '')); } catch (e) {} }
   if (!cfgOk) { NET.reason = 'config'; return; }
   if (typeof firebase === 'undefined') { NET.reason = 'offline'; return; }
   if (!NET.key) { NET.reason = 'nokey'; return; }
@@ -16,9 +19,10 @@ const NET = { ok: false, key: null, reason: '' };
 })();
 /* join a world from a pasted link or code (e.g. when a home-screen app opened without it) */
 NET.join = function (text) {
-  const m = String(text || '').match(/(?:#k=)?([A-Za-z0-9_-]{20,64})\s*$/); if (!m) return false;
-  try { localStorage.setItem('bashke_room', m[1]); } catch (e) {}
-  location.hash = 'k=' + m[1]; location.reload(); return true;
+  const t = String(text || '').trim(), m = t.match(/k=([A-Za-z0-9_-]{20,64})/) || t.match(/^([A-Za-z0-9_-]{20,64})$/); if (!m) return false;
+  const as = ((t.match(/as=(rinea|jeta)/i) || [])[1] || '').toLowerCase();
+  try { localStorage.setItem('bashke_room', m[1]); if (as) localStorage.setItem('bashke_as', as === 'jeta' ? 'ajo' : 'une'); } catch (e) {}
+  location.hash = 'k=' + m[1] + (as ? '&as=' + as : ''); location.reload(); return true;
 };
 NET.newRoom = function () {
   const a = new Uint8Array(24); crypto.getRandomValues(a);
@@ -26,7 +30,7 @@ NET.newRoom = function () {
   try { localStorage.setItem('bashke_room', k); } catch (e) {}
   location.hash = 'k=' + k; location.reload();
 };
-NET.link = () => location.origin + location.pathname + '#k=' + NET.key;
+NET.link = who => location.origin + location.pathname + '#k=' + NET.key + (who ? '&as=' + (who === 'ajo' ? 'jeta' : 'rinea') : '');
 
 /* -- the shared store, shaped like the little API the game already uses -- */
 function makeDb() {

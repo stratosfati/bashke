@@ -91,7 +91,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </style>
 <div class="wrap">
 <main>
-  <header><h1>Bash<span>kë</span></h1><span class="wx" id="wx"></span><span class="ver">v31</span></header>
+  <header><h1>Bash<span>kë</span></h1><span class="wx" id="wx"></span><span class="ver">v32</span></header>
   <div class="case">
     <div class="screen">
       <canvas id="cv" width="320" height="240" aria-label="Game world: tap to walk, tap people, furniture and shelves to use them"></canvas><div class="labels" id="labels" aria-hidden="true"></div>
@@ -381,33 +381,33 @@ body.riso.phone .status span#status{background:#FBF7EC;color:#231F1C;border:1.5p
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="config.js?v=31"></script>
-<script src="net.js?v=31"></script>
-<script src="sprites.js?v=31"></script>
-<script src="iso.js?v=31"></script>
-<script src="books.js?v=31"></script>
-<script src="food.js?v=31"></script>
-<script src="icons.js?v=31"></script>
-<script src="people.js?v=31"></script>
-<script src="talk.js?v=31"></script>
-<script src="world.js?v=31"></script>
-<script src="props.js?v=31"></script>
-<script src="app.js?v=31"></script>
-<script src="riso.js?v=31"></script>
-<script src="engine.js?v=31"></script>
-<script src="panels.js?v=31"></script>
-<script src="games.js?v=31"></script>
-<script src="talkus.js?v=31"></script>
-<script src="chores.js?v=31"></script>
-<script src="bedside.js?v=31"></script>
-<script src="studio.js?v=31"></script>
-<script src="music.js?v=31"></script>
+<script src="config.js?v=32"></script>
+<script src="net.js?v=32"></script>
+<script src="sprites.js?v=32"></script>
+<script src="iso.js?v=32"></script>
+<script src="books.js?v=32"></script>
+<script src="food.js?v=32"></script>
+<script src="icons.js?v=32"></script>
+<script src="people.js?v=32"></script>
+<script src="talk.js?v=32"></script>
+<script src="world.js?v=32"></script>
+<script src="props.js?v=32"></script>
+<script src="app.js?v=32"></script>
+<script src="riso.js?v=32"></script>
+<script src="engine.js?v=32"></script>
+<script src="panels.js?v=32"></script>
+<script src="games.js?v=32"></script>
+<script src="talkus.js?v=32"></script>
+<script src="chores.js?v=32"></script>
+<script src="bedside.js?v=32"></script>
+<script src="studio.js?v=32"></script>
+<script src="music.js?v=32"></script>
 <script>
-const BASHKE_VERSION = 31;
+const BASHKE_VERSION = 32;
 (function () {
   try { const ts = localStorage.getItem('bashke_ts'); if (ts && ts !== 'm') document.body.classList.add('ts-' + ts); } catch (e) {}
   const el = document.getElementById('worldNote');
-  if (NET.ok) el.innerHTML = 'You are in your private world.';
+  if (NET.ok) el.innerHTML = NET.as ? 'This is your app, ' + ({ une: 'Rinea', ajo: 'Jeta' })[NET.as] + '. Welcome home.' : 'You are in your private world.';
   else if (NET.reason === 'nokey') {
     el.innerHTML = '<b>Open your world:</b> paste your private link here (only needed once).<input id="joinIn" type="text" inputmode="url" autocomplete="off" placeholder="Paste your link" aria-label="Your private link"><button class="btn" id="joinBtn">Open our world</button><button class="linkbtn" id="newWorld">or start a brand-new world</button>';
     document.getElementById('joinBtn').onclick = () => { if (!NET.join(document.getElementById('joinIn').value)) document.getElementById('joinIn').placeholder = 'That doesn\u2019t look like your link'; };
