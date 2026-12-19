@@ -202,6 +202,7 @@ function saveLayout(id) { const L = layouts[id]; if (db) db.doc('layout/' + id).
     watch('mail', v => { const before = mail.filter(m => m.to === me.who && !m.read).length; mail = v; const now = mail.filter(m => m.to === me.who && !m.read).length; if (now > before && me.who) toast('You have a new letter. Pick it up from the mailbox at home.'); });
     if (myId) watch('data/users/' + myId, v => (notesMine = v));
     db.doc('home/state').onSnapshot(s => { if (s.exists) { home = { ...home, ...s.data() }; rerender(); if (typeof choreNews === 'function') choreNews(); if (typeof postitNews === 'function') postitNews(); } }, () => {});
+    db.doc('call/now').onSnapshot(s => { const d = s.exists ? s.data() : null; if (typeof gotCallDoc === 'function') gotCallDoc(d); else EARLY.call = d; }, () => {});
     db.doc('games/table').onSnapshot(s => { game = s.exists ? s.data() : null; if (drawer === 'games') rerender(); }, () => {});
     db.doc('music/now').onSnapshot(s => { if (s.exists) { music = s.data(); syncMusic(); if (drawer === 'music') RENDER.music(); } }, () => {});
     db.doc('weather/now').onSnapshot(s => { if (s.exists) { weather = s.data(); updStatus(); } }, () => {});

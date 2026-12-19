@@ -17,9 +17,9 @@ function gotMsgs(list) {
   msgFirst = false;
   if (drawer === 'msgs') { fillMsgs(); markMsgsRead(); } else updMsgBadge();
 }
-async function sendMsg(text) {
+async function sendMsg(text, extra) {
   text = String(text || '').trim().slice(0, 600); if (!text || !me.who) return;
-  const m = { from: me.who, text, at: Date.now() };
+  const m = { ...(extra || {}), from: me.who, text, at: Date.now() };
   if (db) { try { await db.collection('chat').add(m); } catch (e) { toast('The message didn\u2019t send. Check your internet and try again.'); return false; } }
   else { const arr = lsGet('b4_chat', []); arr.push({ ...m, id: 'l' + m.at }); lsSet('b4_chat', arr); gotMsgs(arr); }
   return true;
@@ -29,6 +29,7 @@ const hhmm = t => new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', m
 RENDER.msgs = () => {
   head('Chat', 'Only the two of you can read this.');
   body(`<div class="msglog" id="msgLog" aria-live="polite"></div>
+  <div class="row talkrow"><button class="btn go" id="callStart" type="button">📞 Call ${esc(otherName())}</button><button class="btn" id="recStart" type="button">🎙️ Voice note</button></div>
   <form class="msgform" id="msgForm"><textarea id="msgIn" rows="1" maxlength="600" placeholder="Write to ${esc(otherName())}…" aria-label="Your message" enterkeyhint="send"></textarea><button class="btn love" aria-label="Send">Send</button></form>`);
   fillMsgs(); markMsgsRead();
   const f = $('msgForm'), inp = $('msgIn');
@@ -43,7 +44,8 @@ function fillMsgs() {
   let h = '', lastDay = '';
   for (const m of msgs.slice(-200)) {
     const d = dayLabel(m.at); if (d !== lastDay) { h += `<p class="msgday">${esc(d)}</p>`; lastDay = d; }
-    h += `<div class="msg2 ${m.from === me.who ? 'mine' : 'theirs'}"><p>${esc(m.text)}</p><small>${m.from === me.who ? '' : esc(NAME[m.from] || '') + ' · '}${hhmm(m.at)}</small></div>`;
+    const inner = m.voice ? `<button class="voicebtn" data-voice="${esc(m.voice)}" aria-label="Play voice note"><span>▶</span><i aria-hidden="true">∿∿∿∿∿∿∿∿</i><b>${typeof mmss === 'function' ? mmss(m.dur || 0) : ''}</b></button>` : `<p>${esc(m.text)}</p>`;
+    h += `<div class="msg2 ${m.from === me.who ? 'mine' : 'theirs'} ${m.call ? 'callnote' : ''}">${inner}<small>${m.from === me.who ? '' : esc(NAME[m.from] || '') + ' · '}${hhmm(m.at)}</small></div>`;
   }
   log.innerHTML = h;
   requestAnimationFrame(() => { const s = $('drawer'); log.lastElementChild && log.lastElementChild.scrollIntoView({ block: 'end' }); if (s) s.scrollTop = s.scrollHeight; });

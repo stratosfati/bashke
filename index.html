@@ -91,7 +91,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </style>
 <div class="wrap">
 <main>
-  <header><h1>Bash<span>kë</span></h1><span class="wx" id="wx"></span><span class="ver">v38</span></header>
+  <header><h1>Bash<span>kë</span></h1><span class="wx" id="wx"></span><span class="ver">v39</span></header>
   <div class="case">
     <div class="screen">
       <canvas id="cv" width="320" height="240" aria-label="Game world: tap to walk, tap people, furniture and shelves to use them"></canvas><div class="labels" id="labels" aria-hidden="true"></div>
@@ -364,6 +364,16 @@ html.zoomed body.building .side{max-height:calc(34dvh / var(--z))}
 .postit p{margin:0 0 10px;font:500 calc(var(--fs)*1.08)/1.35 'Caveat','Segoe Print','Bradley Hand','Comic Sans MS',cursive;white-space:pre-wrap;flex:1}
 .postit figcaption{font:500 13px Jost,sans-serif;opacity:.7}.postit .mini{margin-top:8px;align-self:flex-start;background:rgba(255,255,255,.6)}
 .postit.fresh{outline:3px solid #2F5E46;outline-offset:3px}
+.talkrow{gap:8px;margin:0 0 10px}.talkrow .btn{flex:1;min-height:50px}
+.voicebtn{display:flex;align-items:center;gap:10px;background:none;border:0;color:inherit;font:600 var(--fs) Jost,sans-serif;padding:2px 0;min-height:44px;cursor:pointer}
+.voicebtn span{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.25);font-size:15px}.msg2.theirs .voicebtn span{background:rgba(0,0,0,.08)}
+.voicebtn i{font-style:normal;letter-spacing:1px;opacity:.6}.voicebtn.on i{opacity:1;animation:vw 1s infinite alternate}@keyframes vw{to{letter-spacing:3px}}
+.msg2.callnote p{font-style:italic;opacity:.85}
+.recbar,.callbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 64px);z-index:9;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:94vw;background:#1E2650;color:#fff;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px #0007;font:500 16px Jost,sans-serif}
+.recbar[hidden],.callbar[hidden],.incoming[hidden]{display:none}.recbar .btn,.callbar .btn{min-height:44px;padding:6px 14px}
+.recdot,.calldot{width:12px;height:12px;border-radius:50%;background:#E2384D;animation:pulse 1s infinite}.calldot{background:#3DBE6E}@keyframes pulse{50%{opacity:.3}}
+.incoming{position:fixed;inset:auto 12px calc(var(--toolsH,72px) + 16px);z-index:10;background:#1E2650;color:#fff;border-radius:22px;padding:18px;box-shadow:0 12px 30px #0009;text-align:center}
+.incoming .who{font:600 22px Jost,sans-serif;margin:0 0 14px}.incoming .row{justify-content:center;gap:12px}.incoming .btn{min-height:56px;min-width:120px;font-size:19px}
 .postit .waiting{font:500 12px Jost,sans-serif;opacity:.65;margin-top:6px}
 .small-notes{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.small-notes .postit{min-height:100px}.small-notes .postit p{font-size:calc(var(--fs)*.95)}
 .folderbtn{display:flex;align-items:center;gap:8px}.folderbtn b{background:var(--chip);border-radius:999px;padding:0 9px;font-size:14px}
@@ -389,30 +399,31 @@ body.riso.phone .status span#status{background:#FBF7EC;color:#231F1C;border:1.5p
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="config.js?v=38"></script>
-<script src="net.js?v=38"></script>
-<script src="sprites.js?v=38"></script>
-<script src="iso.js?v=38"></script>
-<script src="books.js?v=38"></script>
-<script src="food.js?v=38"></script>
-<script src="icons.js?v=38"></script>
-<script src="people.js?v=38"></script>
-<script src="talk.js?v=38"></script>
-<script src="world.js?v=38"></script>
-<script src="props.js?v=38"></script>
-<script src="app.js?v=38"></script>
-<script src="riso.js?v=38"></script>
-<script src="engine.js?v=38"></script>
-<script src="panels.js?v=38"></script>
-<script src="games.js?v=38"></script>
-<script src="talkus.js?v=38"></script>
-<script src="chores.js?v=38"></script>
-<script src="bedside.js?v=38"></script>
-<script src="studio.js?v=38"></script>
-<script src="pyjamas.js?v=38"></script>
-<script src="music.js?v=38"></script>
+<script src="config.js?v=39"></script>
+<script src="net.js?v=39"></script>
+<script src="sprites.js?v=39"></script>
+<script src="iso.js?v=39"></script>
+<script src="books.js?v=39"></script>
+<script src="food.js?v=39"></script>
+<script src="icons.js?v=39"></script>
+<script src="people.js?v=39"></script>
+<script src="talk.js?v=39"></script>
+<script src="world.js?v=39"></script>
+<script src="props.js?v=39"></script>
+<script src="app.js?v=39"></script>
+<script src="riso.js?v=39"></script>
+<script src="engine.js?v=39"></script>
+<script src="panels.js?v=39"></script>
+<script src="games.js?v=39"></script>
+<script src="talkus.js?v=39"></script>
+<script src="chores.js?v=39"></script>
+<script src="bedside.js?v=39"></script>
+<script src="studio.js?v=39"></script>
+<script src="pyjamas.js?v=39"></script>
+<script src="voicecall.js?v=39"></script>
+<script src="music.js?v=39"></script>
 <script>
-const BASHKE_VERSION = 38;
+const BASHKE_VERSION = 39;
 (function () {
   try { const ts = localStorage.getItem('bashke_ts'); if (ts && ts !== 'm') document.body.classList.add('ts-' + ts); } catch (e) {}
   const el = document.getElementById('worldNote');
