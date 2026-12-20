@@ -18,10 +18,10 @@ Object.assign(SC.home_bath, {
     { kind: 'sconce', wall: 'R', at: 1.6 }, { kind: 'sconce', wall: 'R', at: 5.4 }, { kind: 'sconce', wall: 'L', at: 1.2 },
     { kind: 'dryer', wall: 'L', at: .45 },
   ],
-  props: [P('bathtub', 2, 0), P('basin', 0, 0), P('petals', 2, 1), P('candles', 4, 0), P('candles', 1, 0), P('roses', 5, 3), P('towel', 5, 2), P('bathmat', 1, 2), P('plant', 5, 4)],
+  props: [P('bathtub', 2, 0), P('basin', 0, 0), P('candles', 4, 0), P('candles', 1, 0), P('roses', 5, 3), P('towel', 5, 2), P('bathmat', 1, 2), P('plant', 5, 4)],
   acts: [['brush', 'Brush teeth together'], ['bath', 'Bubble bath'], ['dry', 'Dry our hair'], ['build', 'Rearrange the room']],
 });
-const BATH_NEW = [P('petals', 2, 1), P('candles', 1, 0), P('roses', 5, 3), P('bathmat', 1, 2)];
+const BATH_NEW = [P('candles', 1, 0), P('roses', 5, 3), P('bathmat', 1, 2)];
 
 /* ---------- furniture ---------- */
 Object.assign(PROPS.bathtub, {
@@ -60,7 +60,7 @@ Object.assign(PROPS.basin, { draw(p, t) {
   if (!using.has('ajo')) { R(cx0 + 2, cy0 - 9, 1, 6, TB_COL.ajo); R(cx0 + 2, cy0 - 10, 2, 2, '#FFFFFF'); }
   const [tx, ty] = iso(p.x + .25, p.y + .3, 18); R(tx - 1, ty - 5, 3, 5, '#F7F2E6'); R(tx - 1, ty - 5, 3, 1, '#7FB2D8');   // toothpaste
 } });
-for (const k of ['petals', 'bathmat', 'roses']) if (!CATALOG.includes(k)) CATALOG.splice(CATALOG.indexOf('towel') + 1, 0, k);
+for (const k of ['bathmat', 'roses']) if (!CATALOG.includes(k)) CATALOG.splice(CATALOG.indexOf('towel') + 1, 0, k);
 
 /* ---------- wall decorations ---------- */
 const DECO_X = {
@@ -136,10 +136,11 @@ let bathMigrated = false; const bathT0 = Date.now();
 setInterval(() => {
   if (bathMigrated || Date.now() - bathT0 < 5000) return;
   const L = layouts.home_bath; if (!L) { bathMigrated = true; return; }
+  if (L.rom === 1 && Array.isArray(L.props)) { bathMigrated = true; if (L.props.some(p => p.t === 'petals')) { layouts.home_bath = { ...L, rom: 2, props: L.props.filter(p => p.t !== 'petals') }; saveLayout('home_bath'); } return; }
   if (L.rom) { bathMigrated = true; return; }
   bathMigrated = true;
   const props = (Array.isArray(L.props) ? L.props : SC.home_bath.props).map(p => ({ ...p }));
   const taken = (x, y, w, d) => props.some(q => { const [qw, qd] = dims(q); return x < q.x + qw && q.x < x + w && y < q.y + qd && q.y < y + d && !!PROPS[q.t]; });
   for (const np of BATH_NEW) { if (props.some(q => q.t === np.t && np.t !== 'candles')) continue; const [w, d] = dims(np); if (!taken(np.x, np.y, w, d)) props.push({ ...np }); }
-  layouts.home_bath = { ...L, v: 2, rom: 1, props, wallc: 'rose', floor: 'rosetile' }; saveLayout('home_bath');
+  layouts.home_bath = { ...L, v: 2, rom: 2, props, wallc: 'rose', floor: 'rosetile' }; saveLayout('home_bath');
 }, 1000);
