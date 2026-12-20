@@ -91,7 +91,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </style>
 <div class="wrap">
 <main>
-  <header><h1>Bash<span>kë</span></h1><span class="wx" id="wx"></span><span class="ver">v40</span></header>
+  <header><h1>Bash<span>kë</span></h1><span class="wx" id="wx"></span><span class="ver">v41</span></header>
   <div class="case">
     <div class="screen">
       <canvas id="cv" width="320" height="240" aria-label="Game world: tap to walk, tap people, furniture and shelves to use them"></canvas><div class="labels" id="labels" aria-hidden="true"></div>
@@ -396,34 +396,51 @@ html.zoomed .side{max-height:calc(70dvh / var(--z))}
 body.riso.phone .status span#status{background:#FBF7EC;color:#231F1C;border:1.5px solid #231F1C}
 .basketbar .btn{min-height:48px;padding:8px 12px;white-space:nowrap}.basketbar b{flex:1;min-width:0}
 @media(min-width:980px){.aisles{flex-wrap:wrap;overflow:visible}.aisle{flex:1 0 96px}}
+/* gift pictures */
+.gpic{image-rendering:pixelated;display:block}
+.gpic.sm{width:40px;height:40px}.gpic.md{width:84px;height:84px}.gpic.big{width:220px;height:220px;margin:0 auto}
+.gpic.real{object-fit:cover;border:4px solid #fff;border-bottom-width:12px;box-shadow:0 2px 6px rgba(0,0,0,.25);background:#fff}
+.gpic.real.sm{border-width:2px;border-bottom-width:6px}.gpic.real.big{width:280px;height:auto;border-width:8px;border-bottom-width:28px}
+.gbtn{background:none;border:0;padding:0;cursor:pointer}
+.things .ic.gbtn{font-size:inherit}
+.pick label{display:flex;align-items:center;gap:10px}
+.giftgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin:8px 0 14px}
+.gift{background:var(--card,#fff8ee);border:1px solid var(--line);border-radius:14px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;animation:giftpop .5s cubic-bezier(.3,1.5,.6,1) both}
+.gift .gname{font-size:15px;line-height:1.25}
+@keyframes giftpop{from{opacity:0;transform:translateY(18px) scale(.6)}to{opacity:1;transform:none}}
+#giftView{position:fixed;inset:0;z-index:90;background:rgba(20,14,30,.72);display:flex;align-items:center;justify-content:center;padding:20px}
+#giftView[hidden]{display:none}
+#giftView .giftcard{background:#fffaf2;border-radius:20px;padding:24px 20px;max-width:340px;text-align:center;animation:giftpop .45s cubic-bezier(.3,1.5,.6,1)}
+#giftView .gname{font-size:20px;font-weight:600;margin:14px 0 4px}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="config.js?v=40"></script>
-<script src="net.js?v=40"></script>
-<script src="sprites.js?v=40"></script>
-<script src="iso.js?v=40"></script>
-<script src="books.js?v=40"></script>
-<script src="food.js?v=40"></script>
-<script src="icons.js?v=40"></script>
-<script src="people.js?v=40"></script>
-<script src="talk.js?v=40"></script>
-<script src="world.js?v=40"></script>
-<script src="props.js?v=40"></script>
-<script src="app.js?v=40"></script>
-<script src="riso.js?v=40"></script>
-<script src="engine.js?v=40"></script>
-<script src="panels.js?v=40"></script>
-<script src="games.js?v=40"></script>
-<script src="talkus.js?v=40"></script>
-<script src="chores.js?v=40"></script>
-<script src="bedside.js?v=40"></script>
-<script src="studio.js?v=40"></script>
-<script src="pyjamas.js?v=40"></script>
-<script src="voicecall.js?v=40"></script>
-<script src="music.js?v=40"></script>
+<script src="config.js?v=41"></script>
+<script src="net.js?v=41"></script>
+<script src="sprites.js?v=41"></script>
+<script src="iso.js?v=41"></script>
+<script src="books.js?v=41"></script>
+<script src="food.js?v=41"></script>
+<script src="icons.js?v=41"></script>
+<script src="people.js?v=41"></script>
+<script src="talk.js?v=41"></script>
+<script src="world.js?v=41"></script>
+<script src="props.js?v=41"></script>
+<script src="app.js?v=41"></script>
+<script src="riso.js?v=41"></script>
+<script src="engine.js?v=41"></script>
+<script src="panels.js?v=41"></script>
+<script src="games.js?v=41"></script>
+<script src="talkus.js?v=41"></script>
+<script src="chores.js?v=41"></script>
+<script src="bedside.js?v=41"></script>
+<script src="studio.js?v=41"></script>
+<script src="pyjamas.js?v=41"></script>
+<script src="voicecall.js?v=41"></script>
+<script src="gifts.js?v=41"></script>
+<script src="music.js?v=41"></script>
 <script>
-const BASHKE_VERSION = 40;
+const BASHKE_VERSION = 41;
 (function () {
   try { const ts = localStorage.getItem('bashke_ts'); if (ts && ts !== 'm') document.body.classList.add('ts-' + ts); } catch (e) {}
   const el = document.getElementById('worldNote');

@@ -104,10 +104,10 @@ RENDER.lists = () => {
   if (!items.length) h += `<p class="muted">${listTab === 'mine' ? 'Nothing yet. Keep books in the bookshop, pick up little things in the city, order something in a café, cook at home, or receive things in letters.' : 'Nothing here yet.'}</p>`;
   for (const [c, l] of CATS) {
     const L = items.filter(t => t.cat === c); if (!L.length) continue;
-    h += `<h4>${CAT_ICON[c] || ''} ${l} <span class="muted">(${L.length})</span></h4><ul class="things">` + L.map(t => `<li><span class="ic" aria-hidden="true">${CAT_ICON[c] || '•'}</span><span>${esc(t.name)}</span><small>${esc(t.where || '')}${t.from ? ' · from ' + esc(NAME[t.from] || '') : ''}</small>${listTab === 'mine' ? `<span class="ia"><button class="mini" data-mailit="${esc(t.id)}">Send</button><button class="x" data-rm="${esc(t.id)}" aria-label="Remove">×</button></span>` : ''}</li>`).join('') + '</ul>';
+    h += `<h4>${CAT_ICON[c] || ''} ${l} <span class="muted">(${L.length})</span></h4><ul class="things">` + L.map(t => `<li><button class="ic gbtn" data-gift="thing|${esc(t.id)}" aria-label="Look at ${esc(t.name)}">${thingImg(t)}</button><span>${esc(t.name)}</span><small>${esc(t.where || '')}${t.from ? ' · from ' + esc(NAME[t.from] || '') : ''}</small>${listTab === 'mine' ? `<span class="ia"><button class="mini" data-mailit="${esc(t.id)}">Send</button><button class="x" data-rm="${esc(t.id)}" aria-label="Remove">×</button></span>` : ''}</li>`).join('') + '</ul>';
   }
   if (!db) h += '<p class="small muted">Saved on this device only in the preview. In the shared link your lists live online.</p>';
-  body(h);
+  body(h); loadPhotos($('dBody'));
 };
 /* ---------- mail ---------- */
 RENDER.mail = () => {
@@ -126,8 +126,8 @@ RENDER.letter = id => {
   head(m.to === me.who ? 'A letter from ' + NAME[m.from] : 'Your letter to ' + NAME[m.to], when(m.at));
   const got = new Set(m.picked || []);
   body(`<div class="paper ${esc(m.paper || 'cream')}">${esc(m.text || '').replace(/\n/g, '<br>')}<p class="sig">— ${esc(NAME[m.from] || '')}</p></div>
-  ${(m.items || []).length ? '<h4>Inside the envelope</h4><ul class="things">' + m.items.map((it, i) => `<li><span>${esc(it.name)}</span><small>${esc(CATS.find(c => c[0] === it.cat)?.[1] || '')}</small>${m.to === me.who ? `<button class="mini" data-pick="${i}" ${got.has(i) ? 'disabled' : ''}>${got.has(i) ? 'On my list' : 'Keep'}</button>` : ''}</li>`).join('') + '</ul>' : ''}
-  <div class="row"><button class="btn" data-x="mailback">Back to letters</button>${m.to === me.who ? '<button class="btn love" data-x="write">Write back</button>' : ''}</div>`);
+  ${(m.items || []).length ? `<h4>${m.to === me.who ? 'Inside the envelope' : 'You put this in the envelope'}</h4><div class="giftgrid">` + m.items.map((it, i) => `<div class="gift" style="animation-delay:${.15 + i * .18}s"><button class="gbtn" data-gift="mail|${esc(m.id)}|${i}" aria-label="Look at ${esc(it.name)}">${thingImg(it, 'md')}</button><span class="gname">${esc(it.name)}</span>${m.to === me.who ? `<button class="mini" data-pick="${i}" ${got.has(i) ? 'disabled' : ''}>${got.has(i) ? 'On my list' : 'Keep'}</button>` : ''}</div>`).join('') + '</div>' : ''}
+  <div class="row"><button class="btn" data-x="mailback">Back to letters</button>${m.to === me.who ? '<button class="btn love" data-x="write">Write back</button>' : ''}</div>`); loadPhotos($('dBody'));
 };
 let attach = new Set(), paper = 'cream';
 RENDER.write = pre => {
@@ -136,15 +136,16 @@ RENDER.write = pre => {
   const mine = owned(me.who).slice().reverse();
   body(`<div class="tabs">${['cream', 'blue', 'rose', 'sage'].map(p => `<button class="chip ${paper === p ? 'on' : ''}" data-paper="${p}">${p} paper</button>`).join('')}</div>
   <textarea id="letterText" rows="7" placeholder="Dear ${esc(otherName())}…" aria-label="Your letter">${esc(draftLetter)}</textarea>
-  <h4>Put something from your list in the envelope</h4>${mine.length ? '<ul class="pick">' + mine.map(t => `<li><label><input type="checkbox" data-att="${esc(t.id)}" ${attach.has(t.id) ? 'checked' : ''}> ${esc(t.name)}</label></li>`).join('') + '</ul>' : '<p class="muted small">Your list is empty for now.</p>'}
+  <h4>Put something from your list in the envelope</h4>${mine.length ? '<ul class="pick">' + mine.map(t => `<li><label><input type="checkbox" data-att="${esc(t.id)}" ${attach.has(t.id) ? 'checked' : ''}> ${thingImg(t)} <span>${esc(t.name)}</span></label></li>`).join('') + '</ul>' : '<p class="muted small">Your list is empty for now.</p>'}
   <div class="row"><button class="btn love" data-x="send">Send the letter</button><button class="btn" data-x="mailback">Cancel</button></div>`);
   $('letterText').addEventListener('input', e => { draftLetter = e.target.value; });
+  loadPhotos($('dBody'));
   for (const cb of document.querySelectorAll('[data-att]')) cb.addEventListener('change', () => { cb.checked ? attach.add(cb.dataset.att) : attach.delete(cb.dataset.att); });
 };
 let draftLetter = '';
 async function sendLetter() {
   const text = draftLetter.trim(); if (!text && !attach.size) { toast('Write something first'); return; }
-  const items = owned(me.who).filter(t => attach.has(t.id)).map(t => ({ cat: t.cat, name: t.name }));
+  const items = owned(me.who).filter(t => attach.has(t.id)).map(t => ({ cat: t.cat, name: t.name, ...(t.photo ? { photo: t.photo } : {}) }));
   const ok = await dbAdd('mail', { to: other(me.who), from: me.who, text: text.slice(0, 4000), items, paper, at: Date.now(), read: false, picked: [] }, 'mail');
   if (ok) { draftLetter = ''; attach = new Set(); toast('Your letter is on its way to ' + otherName()); openDrawer('mail'); }
 }
@@ -434,7 +435,7 @@ $('dBody').addEventListener('click', async e => {
   else if (d.x === 'mailback') openDrawer('mail');
   else if (d.paper) { paper = d.paper; draftLetter = ($('letterText') || {}).value || draftLetter; RENDER.write(); }
   else if (d.x === 'send') sendLetter();
-  else if (d.pick !== undefined) { const m = mail.find(x => x.id === drawerArg); const it = m && m.items[+d.pick]; if (it) { await addThing(it.cat, it.name, 'mail' + m.id + d.pick, 'A letter from ' + NAME[m.from], { from: m.from }); dbUpd('mail', m.id, { picked: [...(m.picked || []), +d.pick] }, 'mail'); } }
+  else if (d.pick !== undefined) { const m = mail.find(x => x.id === drawerArg); const it = m && m.items[+d.pick]; if (it) { await addThing(it.cat, it.name, 'mail' + m.id + d.pick, 'A letter from ' + NAME[m.from], { from: m.from, ...(it.photo ? { photo: it.photo } : {}) }); dbUpd('mail', m.id, { picked: [...(m.picked || []), +d.pick] }, 'mail'); } }
   // notes
   else if (d.nk) { noteKind = d.nk; RENDER.notes(); }
   else if (d.x === 'savenote') saveNote();

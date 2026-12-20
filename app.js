@@ -259,7 +259,7 @@ function startAnim(k, by) {
   anim = { k, t0: performance.now() / 1000, by, dur: { hug: 2.8, kiss: 2.2, wave: 1.4, selfie: 3.6, lock: 1.6, piano: 6, coffee: 3 }[k] };
   if (k === 'hug' || k === 'kiss') { const a = iso(me.x, me.y), b = p ? iso(p.x, p.y) : a; for (let i = 0; i < (k === 'hug' ? 8 : 5); i++) parts.push({ x: (a[0] + b[0]) / 2 + Math.random() * 24 - 12, y: Math.min(a[1], b[1]) - 50 - Math.random() * 8, vy: -8 - Math.random() * 10, life: 2 + Math.random(), c: '#E2384D' }); }
   if (k === 'lock' && by === 'me') addThing('found', 'The key to our love lock on the Seine', 'lock' + Date.now(), 'Along the Seine');
-  if (k === 'selfie' && by === 'me') setTimeout(() => addThing('found', 'A photo of us at ' + S.name, 'photo' + Date.now()), 1300);
+  if (k === 'selfie' && by === 'me') setTimeout(async () => { const where = S.name, ph = typeof takePhoto === 'function' ? await takePhoto() : null; addThing('found', 'A photo of us at ' + where, 'photo' + Date.now(), where, ph ? { photo: ph } : {}); }, 1300);
 }
 function sendHeart() {
   me.heart++; pres(); const p = partner(); const a = iso(me.x, me.y);
