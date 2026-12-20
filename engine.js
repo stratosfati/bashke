@@ -73,6 +73,7 @@ const SHELF2 = [['pantry', 'VORRAT'], ['dairy', 'MILCH'], ['veggie', 'VEGGIE'], 
 function wallBox(wall, a, b, z0, z1) { const pts = wall === 'R' ? [iso(a, 0, z0), iso(b, 0, z0), iso(b, 0, z1), iso(a, 0, z1)] : [iso(0, a, z0), iso(0, b, z0), iso(0, b, z1), iso(0, a, z1)]; const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; }
 function drawDeco(sc, d, t) {
   const W = d.wall, a = d.at || 0, b = a + (d.span || 1);
+  if (typeof DECO_X !== 'undefined' && DECO_X[d.kind]) { DECO_X[d.kind](sc, d, t, W, a); return; }
   if (d.kind === 'window') { wallWindow(d, t); if (fxActive === 'sleep' && W === 'R') {} return; }
   if (d.kind === 'flash') { const cols = ['#F4EFE4', '#F4EFE4', '#E9D6B0', '#F4EFE4']; for (let k = 0; k < (d.n || 6); k++) { const s = a + (k % 3) * .42, z = 33 + Math.floor(k / 3) * 13 - (k % 2) * 2; wallQuad(W, s, s + .34, z, z + 10, '#1E1E22'); wallQuad(W, s + .04, s + .3, z + 1.2, z + 8.8, cols[k % 4]); wallQuad(W, s + .1, s + .22, z + 3, z + 7, ['#2A2A2E', '#C8282E', '#2F5E46', '#3D58B0'][k % 4]); } return; }
   if (d.kind === 'mirror') { wallQuad(W, a, a + .55, 4, 52, '#F4F1EA'); wallQuad(W, a + .06, a + .49, 7, 49, '#BCC9CF'); wallQuad(W, a + .12, a + .2, 10, 46, 'rgba(255,255,255,.45)'); return; }
@@ -233,10 +234,12 @@ function draw(t) {
         const bedP = typeof lyingOn === 'function' ? lyingOn(e.c, sc) : null;
         const skin = typeof skinOf === 'function' ? skinOf(e.c) : e.c.who;
         if (bedP) { drawLying(skin, e.sx, e.sy, e.isMe, t, bedP, fr[i]); return; }
+        const soakP = typeof soakIn === 'function' ? soakIn(e.c, sc) : null;
+        if (soakP) { drawSoak(skin, e, t, soakP, fr[i]); return; }
         drawSprite(skin, fr[i], e.sx, e.sy, e.isMe, t);
         if (e.c.pose === 'sit' && (fr[i] === 'sit' || fr[i] === 'sithappy')) seatFront(sc, e, t);
         if ((fx === 'read' || fx === 'readbook' || fx === 'couch' || fx === 'study') && e.c.pose === 'sit') { R(e.sx - 5, e.sy - 10, 10, 6, '#F7F2E6'); R(e.sx - 1, e.sy - 10, 1, 6, '#C9BFA8'); R(e.sx - 6, e.sy - 5, 12, 1, e.c.who === 'une' ? '#3D58B0' : '#B7283A'); }
-        if (fx === 'brush' && e.c.pose === 'stand') { R(e.sx + 2, e.sy - 32, 6, 1, '#8FA9CF'); if (Math.floor(t * 4) % 2) R(e.sx - 1, e.sy - 30, 3, 1, '#fff'); }
+        if ((fx === 'brush' || fx === 'dry') && typeof bathroomHands === 'function') bathroomHands(e, t, fx);
         if ((fx === 'cafe' || anim && anim.k === 'coffee') && e.c.pose === 'sit') { R(e.sx + 7, e.sy - 14, 5, 5, '#F7F2E6'); R(e.sx + 7, e.sy - 14, 5, 1, '#8A5A34'); }
       } });
       hits.push({ box: [e.sx - 10, e.sy - 48, e.sx + 10, e.sy], kind: e.isMe ? 'me' : 'partner', z: 2 });

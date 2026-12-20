@@ -23,7 +23,7 @@ function renderUI() {
   else {
     if (close) Q.push(['hug', 'Hug', 'love'], ['kiss', 'Kiss', 'love'], ['hold', me.hold ? 'Let go' : 'Hold hands', me.hold ? 'on' : '']);
     else if (p && !sameScene(p) && p.real) Q.push(['join', 'Go to ' + pName(p), 'go']);
-    if (me.pose === 'sit') Q.push(['stand', typeof lyingOn === 'function' && lyingOn(me) ? 'Get up' : 'Stand up', '']);
+    if (me.pose === 'sit') Q.push(['stand', typeof lyingOn === 'function' && lyingOn(me) ? 'Get up' : typeof soakIn === 'function' && soakIn(me) ? '🛁 Get out of the bath' : 'Stand up', '']);
     if (typeof lyingOn === 'function' && lyingOn(me)) Q.push(['light', lightOn() ? '🌙 Lights off' : '💡 Lights on', '']);
     if (me.scene === 'home_bed' && typeof togglePyjamas === 'function') Q.push(['pj', me.pj ? '👕 Get dressed' : '🌙 Pyjamas', '']);
     if (me.scene === 'home_bed' && me.who === 'ajo' && typeof toggleGlasses === 'function') Q.push(['glasses', me.ng ? '👓 Glasses on' : '👓 Glasses off', '']);
